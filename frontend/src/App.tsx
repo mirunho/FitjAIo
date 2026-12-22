@@ -5,6 +5,7 @@ import WomenRegistration from "./pages/WomenRegistration";
 import Leads from "./pages/Leads";
 import SiteSettingsPage from "./pages/SiteSettingsPage";
 import Coach from "./pages/Coach";
+import "@fontsource-variable/manrope";
 import "./App.css";
 
 type Tab = "group" | "personal" | "registration" | "leads" | "site" | "coach";

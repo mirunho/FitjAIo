@@ -123,6 +123,13 @@ export function installPwaMeta(token: string | null) {
   document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
 }
 
+// Without a personal link the app opens the studio's demo client (login comes later).
+export async function demoLogin(): Promise<string> {
+  const r = await axios.get<{ token: string }>("/api/demo");
+  localStorage.setItem(TOKEN_KEY, r.data.token);
+  return r.data.token;
+}
+
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }

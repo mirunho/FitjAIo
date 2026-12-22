@@ -52,6 +52,21 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const ago = (n: number) => iso(new Date(Date.now() - n * 86_400_000));
 const num = (s: string) => parseFloat(s.replace(/^\d+×/, "")) || 0;
 
+export const DEMO_NOTE = "Klientka testowa — można ją usunąć.";
+
+// The demo client behind /app opened without a personal link. It is rebuilt
+// when its history has gone stale, so the app always shows the last two weeks.
+export function demoToken(): string {
+  const db = getDb();
+  const row = db.prepare(
+    `SELECT c.id, c.access_token, (SELECT MAX(date) FROM workout_logs w WHERE w.client_id = c.id) AS last
+     FROM clients c WHERE c.notes = ? ORDER BY c.id DESC LIMIT 1`
+  ).get(DEMO_NOTE) as { id: number; access_token: string | null; last: string | null } | undefined;
+  if (row?.access_token && row.last && row.last >= ago(3)) return row.access_token;
+  if (row) db.prepare("DELETE FROM clients WHERE notes = ?").run(DEMO_NOTE);
+  return createDemoClient().token;
+}
+
 export function createDemoClient(): { id: number; token: string } {
   const db = getDb();
   const token = randomBytes(18).toString("base64url");
@@ -61,7 +76,7 @@ export function createDemoClient(): { id: number; token: string } {
       db.prepare(
         `INSERT INTO clients (name, notes, goals, access_token, water_goal_ml, kcal_goal, protein_goal)
          VALUES (?,?,?,?,?,?,?)`
-      ).run("Ola Demo", "Klientka testowa — można ją usunąć.", "Mocne pośladki, lepsza kondycja", token, 2500, 1900, 110)
+      ).run("Ola Demo", DEMO_NOTE, "Mocne pośladki, lepsza kondycja", token, 2500, 1900, 110)
         .lastInsertRowid
     );
     savePlan(id, DEMO_PLAN);

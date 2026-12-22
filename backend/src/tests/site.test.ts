@@ -67,17 +67,8 @@ describe("PUT /api/site", () => {
     expect(res.json().error).toContain(msg);
   });
 
-  it("requires the admin token when ADMIN_TOKEN is set", async () => {
-    process.env.ADMIN_TOKEN = "secret";
-    const app = buildApp();
-    expect((await app.inject({ method: "PUT", url: "/api/site", payload })).statusCode).toBe(401);
-    const ok = await app.inject({ method: "PUT", url: "/api/site", payload, headers: { "x-admin-token": "secret" } });
-    expect(ok.statusCode).toBe(200);
-  });
-
-  it("refuses edits in production when ADMIN_TOKEN is missing", async () => {
+  it("accepts edits while admin login is off", async () => {
     process.env.NODE_ENV = "production";
-    const res = await buildApp().inject({ method: "PUT", url: "/api/site", payload });
-    expect(res.statusCode).toBe(503);
+    expect((await buildApp().inject({ method: "PUT", url: "/api/site", payload })).statusCode).toBe(200);
   });
 });

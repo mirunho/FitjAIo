@@ -1,38 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-export function Ring({
-  value, max, size = 96, stroke = 10, gradient, children, label,
-}: {
-  value: number; max: number; size?: number; stroke?: number; gradient: [string, string]; children?: ReactNode; label?: string;
-}) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const pct = max > 0 ? Math.min(1, value / max) : 0;
-  const id = `g${gradient.join("").replace(/[^a-z0-9]/gi, "")}`;
-  return (
-    <div className="ca-ring" style={{ width: size, height: size }} role="img" aria-label={label}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={gradient[0]} />
-            <stop offset="100%" stopColor={gradient[1]} />
-          </linearGradient>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} fill="none" />
-        <circle
-          className="ca-ring-bar"
-          cx={size / 2} cy={size / 2} r={r}
-          stroke={`url(#${id})`} strokeWidth={stroke} fill="none" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - pct)}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ filter: pct > 0 ? `drop-shadow(0 0 6px ${gradient[1]}88)` : undefined }}
-        />
-      </svg>
-      <div className="ca-ring-inner">{children}</div>
-    </div>
-  );
-}
-
 export function Bars({
   values, labels, max, color, highlight, unit = "",
 }: {
@@ -67,13 +34,13 @@ export function LineChart({ points }: { points: { label: string; value: number }
     <svg className="ca-line" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label="Wykres wagi">
       <defs>
         <linearGradient id="lineArea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ff4d8d" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#ff4d8d" stopOpacity="0" />
+          <stop offset="0%" stopColor="#c4506a" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#c4506a" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#lineArea)" />
-      <path d={d} fill="none" stroke="#ff6f9c" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      {points.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.value)} r="3.5" fill="#fff" />)}
+      <path d={d} fill="none" stroke="#c4506a" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      {points.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.value)} r="3" fill="#fff" stroke="#c4506a" strokeWidth="1.5" />)}
     </svg>
   );
 }
@@ -88,8 +55,8 @@ export function Confetti() {
     const dpr = window.devicePixelRatio || 1;
     const W = (canvas.width = window.innerWidth * dpr);
     const H = (canvas.height = window.innerHeight * dpr);
-    const colors = ["#ff4d8d", "#ff8a5c", "#ffc35c", "#3ec5ff", "#8b7bff", "#ffffff"];
-    const parts = Array.from({ length: 160 }, () => ({
+    const colors = ["#c4506a", "#86283f", "#e49aab", "#c98a3b", "#2f6fa8", "#241a22"];
+    const parts = Array.from({ length: 110 }, () => ({
       x: W / 2 + (Math.random() - 0.5) * W * 0.2,
       y: H * 0.35,
       vx: (Math.random() - 0.5) * 18 * dpr,

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { api, errorMessage, type DayData, type Me } from "./api";
 import { human, nowHM, shift, today } from "./dates";
-import { Confetti, Sheet } from "./ui";
+import { Sheet } from "./ui";
+import { ChevronLeft, ChevronRight, Plus, Salad, Undo2, X } from "lucide-react";
 
 const QUICK_ML = [150, 250, 330, 500];
 
@@ -13,7 +14,6 @@ export default function Food({
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [splash, setSplash] = useState(0);
-  const [celebrate, setCelebrate] = useState(0);
 
   const water = day?.water.reduce((a, w) => a + w.ml, 0) ?? 0;
   const goal = me.targets.water_ml || 2000;
@@ -31,7 +31,6 @@ export default function Food({
     try {
       await api.addWater(date, ml);
       setSplash((s) => s + 1);
-      if (water < goal && water + ml >= goal) setCelebrate((c) => c + 1);
       navigator.vibrate?.(20);
       reload();
     } finally {
@@ -48,24 +47,23 @@ export default function Food({
 
   return (
     <section className="ca-screen">
-      {celebrate > 0 && <Confetti key={celebrate} />}
       <div className="ca-date-nav">
-        <button className="ca-icon-btn" onClick={() => setDate(shift(date, -1))} aria-label="Poprzedni dzień">‹</button>
+        <button className="ca-icon-btn" onClick={() => setDate(shift(date, -1))} aria-label="Poprzedni dzień"><ChevronLeft size={20} aria-hidden="true" /></button>
         <h1 className="ca-h1">{human(date)}</h1>
-        <button className="ca-icon-btn" onClick={() => setDate(shift(date, 1))} disabled={date >= today()} aria-label="Następny dzień">›</button>
+        <button className="ca-icon-btn" onClick={() => setDate(shift(date, 1))} disabled={date >= today()} aria-label="Następny dzień"><ChevronRight size={20} aria-hidden="true" /></button>
       </div>
 
       <div className="ca-card ca-water">
         <div className="ca-water-text">
-          <span className="ca-label">Woda</span>
+          <h2 className="ca-h2">Woda</h2>
           <b className="ca-big">{(water / 1000).toLocaleString("pl-PL", { maximumFractionDigits: 2 })}<small> / {(goal / 1000).toLocaleString("pl-PL")} l</small></b>
-          <p className="ca-sub">{pct >= 1 ? "Cel osiągnięty! 💧🎉" : `Zostało ${Math.max(0, goal - water)} ml`}</p>
+          <p className={`ca-sub${pct >= 1 ? " ca-ok" : ""}`}>{pct >= 1 ? "Cel na dziś osiągnięty" : `Zostało ${Math.max(0, goal - water)} ml`}</p>
           <div className="ca-water-btns">
             {QUICK_ML.map((ml) => (
-              <button key={ml} className="ca-btn ca-btn-water" disabled={busy} onClick={() => addWater(ml)}>+{ml}</button>
+              <button key={ml} className="ca-btn ca-btn-water" disabled={busy} onClick={() => addWater(ml)}>+{ml} ml</button>
             ))}
           </div>
-          {day?.water.length ? <button className="ca-link" onClick={undoWater}>cofnij ostatnie</button> : null}
+          {day?.water.length ? <button className="ca-link" onClick={undoWater}><Undo2 size={15} aria-hidden="true" /> Cofnij ostatnie</button> : null}
         </div>
         <Bottle pct={pct} splash={splash} />
       </div>
@@ -73,26 +71,27 @@ export default function Food({
       <div className="ca-card">
         <div className="ca-row-between">
           <div>
-            <span className="ca-label">Kalorie</span>
+            <h2 className="ca-h2">Kalorie</h2>
             <b className="ca-big">{kcal}<small>{me.targets.kcal ? ` / ${me.targets.kcal} kcal` : " kcal"}</small></b>
           </div>
-          <button className="ca-btn ca-btn-glow" onClick={() => setAdding(true)}>+ Posiłek</button>
+          <button className="ca-btn ca-btn-primary ca-btn-sm" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Posiłek</button>
         </div>
         {me.targets.kcal > 0 && (
           <div className="ca-progress ca-progress-kcal"><i style={{ width: `${Math.min(100, (kcal / me.targets.kcal) * 100)}%` }} /></div>
         )}
         <div className="ca-macros">
-          <Macro label="Białko" value={macros.protein} goal={me.targets.protein} color="#ff4d8d" />
-          <Macro label="Węglowodany" value={macros.carbs} color="#ffc35c" />
-          <Macro label="Tłuszcze" value={macros.fat} color="#3ec5ff" />
+          <Macro label="Białko" value={macros.protein} goal={me.targets.protein} color="var(--ca-accent)" />
+          <Macro label="Węglowodany" value={macros.carbs} color="#c98a3b" />
+          <Macro label="Tłuszcze" value={macros.fat} color="#7b8a5c" />
         </div>
       </div>
 
       <h2 className="ca-h2">Posiłki</h2>
       {meals.length === 0 ? (
         <div className="ca-card ca-empty">
-          <div className="ca-empty-icon">🥗</div>
-          <p>Nic jeszcze nie wpisane. Dodaj pierwszy posiłek — wystarczy nazwa.</p>
+          <Salad size={28} aria-hidden="true" />
+          <p>Nic jeszcze nie wpisane. Wystarczy nazwa posiłku, kalorie są opcjonalne.</p>
+          <button className="ca-btn ca-btn-quiet ca-btn-sm" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Dodaj posiłek</button>
         </div>
       ) : (
         <ul className="ca-meals">
@@ -103,7 +102,7 @@ export default function Food({
                 <b>{m.name}</b>
                 <span>{m.kcal ? `${m.kcal} kcal` : ""}{m.protein ? ` · B ${fmt(m.protein)}` : ""}{m.carbs ? ` · W ${fmt(m.carbs)}` : ""}{m.fat ? ` · T ${fmt(m.fat)}` : ""}</span>
               </div>
-              <button className="ca-icon-btn ca-del" onClick={async () => { await api.removeMeal(m.id); reload(); }} aria-label={`Usuń ${m.name}`}>✕</button>
+              <button className="ca-icon-btn ca-del" onClick={async () => { await api.removeMeal(m.id); reload(); }} aria-label={`Usuń ${m.name}`}><X size={18} aria-hidden="true" /></button>
             </li>
           ))}
         </ul>
@@ -119,11 +118,11 @@ export default function Food({
 const fmt = (n: number) => `${Math.round(n)} g`;
 
 function Macro({ label, value, goal, color }: { label: string; value: number; goal?: number; color: string }) {
-  const pct = goal ? Math.min(100, (value / goal) * 100) : Math.min(100, value);
+  const pct = goal ? Math.min(100, (value / goal) * 100) : 0;
   return (
     <div className="ca-macro">
       <div className="ca-row-between"><span>{label}</span><b>{Math.round(value)}{goal ? ` / ${goal}` : ""} g</b></div>
-      <div className="ca-progress ca-progress-thin"><i style={{ width: `${pct}%`, background: color, boxShadow: `0 0 10px ${color}88` }} /></div>
+      {goal ? <div className="ca-progress ca-progress-thin"><i style={{ width: `${pct}%`, background: color }} /></div> : null}
     </div>
   );
 }
@@ -138,21 +137,19 @@ function Bottle({ pct, splash }: { pct: number; splash: number }) {
             <path d="M38 6 h24 v18 c0 6 18 14 18 34 v130 c0 10 -8 16 -16 16 h-28 c-8 0 -16 -6 -16 -16 v-130 c0 -20 18 -28 18 -34 z" />
           </clipPath>
           <linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#6fd8ff" />
-            <stop offset="1" stopColor="#2f6bff" />
+            <stop offset="0" stopColor="#6a9fd0" />
+            <stop offset="1" stopColor="#2f6fa8" />
           </linearGradient>
         </defs>
         <g clipPath="url(#bottleClip)">
-          <rect x="0" y="0" width="100" height="210" fill="rgba(255,255,255,0.04)" />
+          <rect x="0" y="0" width="100" height="210" fill="#f1f5f9" />
           <g className="ca-wave" style={{ transform: `translateY(${level}px)` }}>
             <path d="M-100 8 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 v220 h-250 z" fill="url(#waterG)" opacity="0.95" />
-            <path className="ca-wave2" d="M-100 12 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 v220 h-250 z" fill="#9be6ff" opacity="0.35" />
+            <path className="ca-wave2" d="M-100 12 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 v220 h-250 z" fill="#a9c8e4" opacity="0.5" />
           </g>
-          <circle className="ca-bubble" cx="40" cy="190" r="3" fill="#fff" opacity=".5" />
-          <circle className="ca-bubble b2" cx="60" cy="195" r="2" fill="#fff" opacity=".5" />
         </g>
-        <path d="M38 6 h24 v18 c0 6 18 14 18 34 v130 c0 10 -8 16 -16 16 h-28 c-8 0 -16 -6 -16 -16 v-130 c0 -20 18 -28 18 -34 z" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.5" />
-        <rect x="35" y="0" width="30" height="8" rx="3" fill="rgba(255,255,255,0.5)" />
+        <path d="M38 6 h24 v18 c0 6 18 14 18 34 v130 c0 10 -8 16 -16 16 h-28 c-8 0 -16 -6 -16 -16 v-130 c0 -20 18 -28 18 -34 z" fill="none" stroke="#b7c6d4" strokeWidth="2" />
+        <rect x="35" y="0" width="30" height="8" rx="3" fill="#b7c6d4" />
       </svg>
       <span className="ca-bottle-pct">{Math.round(pct * 100)}%</span>
     </div>
@@ -208,7 +205,7 @@ function MealForm({ date, onSaved }: { date: string; onSaved: () => void }) {
         <label className="ca-field"><span>Tłuszcze (g)</span><input className="ca-input" inputMode="decimal" value={f.fat} onChange={set("fat")} placeholder="0" /></label>
       </div>
       {error && <p className="ca-error">{error}</p>}
-      <button className="ca-btn ca-btn-glow ca-btn-block" disabled={saving}>{saving ? "Zapisuję…" : "Dodaj posiłek"}</button>
+      <button className="ca-btn ca-btn-primary ca-btn-block" disabled={saving}>{saving ? "Zapisuję…" : "Dodaj posiłek"}</button>
     </form>
   );
 }

@@ -43,3 +43,6 @@ export function storeActive(a: Active | null) {
   if (a) localStorage.setItem(ACTIVE_KEY, JSON.stringify(a));
   else localStorage.removeItem(ACTIVE_KEY);
 }
+
+// How the workout felt, rated 1–5 in the finish sheet.
+export const FEELINGS = ["Bardzo ciężko", "Ciężko", "W sam raz", "Dobrze", "Świetnie"];

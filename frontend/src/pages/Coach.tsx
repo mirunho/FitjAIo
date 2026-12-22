@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { adminHeaders, setAdminToken } from "../admin";
+import { FEELINGS } from "../clientapp/workout";
 import BodyMap from "../clientapp/BodyMap";
 import { MUSCLE_LABELS, type Muscle, type PlanDay, type PlanExercise, type Stats } from "../clientapp/api";
 import "../clientapp/clientapp.css";
@@ -116,8 +117,8 @@ export default function Coach() {
             <input placeholder="Nowa klientka — imię i nazwisko" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addClient()} />
             <button className="btn-primary" onClick={addClient} disabled={!newName.trim()}>Dodaj</button>
           </div>
-          <button className="co-demo" onClick={addDemo} disabled={demoBusy} title="Tworzy przykładową klientkę z planem i historią z 2 tygodni">
-            {demoBusy ? "Tworzę…" : "✨ Dodaj klientkę demo"}
+          <button className="co-demo" onClick={addDemo} disabled={demoBusy} title="Przykładowa klientka z planem i historią z 2 tygodni">
+            {demoBusy ? "Ładuję…" : "Pokaż klientkę demo"}
           </button>
         </aside>
         <section className="co-main">
@@ -243,7 +244,7 @@ function ClientEditor({ id, lib, onChanged }: { id: number; lib: LibExercise[]; 
                 ) : (
                   <button className="co-ex-summary" onClick={() => toggleOpen(e)} title="Kliknij, aby edytować">
                     <b>{e.name || <em>Bez nazwy</em>}</b>
-                    <span className="co-ex-meta">{e.sets} × {e.reps || "—"}{e.weight ? ` · ${e.weight}` : ""}{e.rest_sec ? ` · ${e.rest_sec}s` : ""}{e.notes ? " · 💬" : ""}</span>
+                    <span className="co-ex-meta">{e.sets} × {e.reps || "—"}{e.weight ? ` · ${e.weight}` : ""}{e.rest_sec ? ` · ${e.rest_sec}s` : ""}{e.notes ? " · z notatką" : ""}</span>
                     <span className="co-ex-tags">
                       {e.primary.map((m) => <i key={m} className="is-primary">{MUSCLE_LABELS[m]}</i>)}
                       {e.secondary.map((m) => <i key={m} className="is-secondary">{MUSCLE_LABELS[m]}</i>)}
@@ -421,7 +422,7 @@ function Activity({ stats }: { stats: Stats | null }) {
         <div className="co-activity-side">
           <div className="co-kpis">
             <div><b>{stats.workouts.length}</b><span>treningów</span></div>
-            <div><b>{stats.streak}🔥</b><span>dni z rzędu</span></div>
+            <div><b>{stats.streak}</b><span>dni z rzędu</span></div>
             <div><b>{(avgWater / 1000).toFixed(1)} l</b><span>śr. woda</span></div>
             <div><b>{Math.round(avgKcal) || "–"}</b><span>śr. kcal</span></div>
           </div>
@@ -430,7 +431,7 @@ function Activity({ stats }: { stats: Stats | null }) {
               <li key={w.id}>
                 <span>{w.date.slice(5).split("-").reverse().join(".")}</span>
                 <b>{w.day_name}</b>
-                <small>{w.sets} serii · {Math.round(w.volume)} kg {["", "😮‍💨", "😐", "🙂", "💪", "🔥"][w.feeling] ?? ""}</small>
+                <small>{w.sets} serii · {Math.round(w.volume)} kg {w.feeling ? `· ${FEELINGS[w.feeling - 1]}` : ""}</small>
               </li>
             ))}
             {stats.workouts.length === 0 && <li className="co-muted">Brak treningów w tym okresie.</li>}

@@ -3,8 +3,9 @@ import { api, errorMessage, MUSCLE_LABELS, type LoggedSet, type Me, type Muscle,
 import { fmtDuration, today } from "./dates";
 import BodyMap from "./BodyMap";
 import { bestSide, dayMuscles, findRecords, formatSets, topMuscles } from "./muscles";
-import { buildActive, loadActive, storeActive, type Active, type SetState } from "./workout";
+import { buildActive, FEELINGS, loadActive, storeActive, type Active, type SetState } from "./workout";
 import { Confetti } from "./ui";
+import { CalendarDays, Check, ChevronDown, MessageSquare, Trophy, X } from "lucide-react";
 
 export default function Train({ me, onSaved }: { me: Me; onSaved: () => void }) {
   const [active, setActive] = useState<Active | null>(() => {
@@ -48,8 +49,8 @@ export default function Train({ me, onSaved }: { me: Me; onSaved: () => void }) 
       <section className="ca-screen">
         <h1 className="ca-h1">Trening</h1>
         <div className="ca-card ca-empty">
-          <div className="ca-empty-icon">🗓️</div>
-          <p>Trenerka jeszcze rozpisuje Twój plan. Zajrzyj tu wkrótce!</p>
+          <CalendarDays size={28} aria-hidden="true" />
+          <p>Trenerka przygotowuje Twój plan. Pojawi się tutaj.</p>
         </div>
       </section>
     );
@@ -58,7 +59,7 @@ export default function Train({ me, onSaved }: { me: Me; onSaved: () => void }) 
   return (
     <section className="ca-screen">
       <h1 className="ca-h1">Twój plan</h1>
-      <p className="ca-sub">{me.plan.length} {me.plan.length === 1 ? "dzień" : "dni"} treningowe · wybierz i zaczynamy</p>
+      <p className="ca-sub">{me.plan.length} {me.plan.length === 1 ? "dzień" : "dni"} treningowe. Wybierz, który robisz dziś.</p>
       <div className="ca-days">
         {me.plan.map((d, i) => (
           <article key={i} className={`ca-card ca-day${preview === i ? " is-open" : ""}`}>
@@ -68,11 +69,9 @@ export default function Train({ me, onSaved }: { me: Me; onSaved: () => void }) 
                 <span className="ca-day-tag">Dzień {String.fromCharCode(65 + i)}</span>
                 <h2>{d.name}</h2>
                 <p>{d.focus || `${d.exercises.length} ćwiczeń`}</p>
-                <div className="ca-chips">
-                  {topMuscles(dayMuscles(d), 3).map((m) => <span key={m} className="ca-chip">{MUSCLE_LABELS[m]}</span>)}
-                </div>
+                <p className="ca-meta">{topMuscles(dayMuscles(d), 3).map((m) => MUSCLE_LABELS[m]).join(", ")}</p>
               </div>
-              <span className="ca-chev" aria-hidden="true">›</span>
+              <ChevronDown className="ca-chev" size={20} aria-hidden="true" />
             </button>
             {preview === i && (
               <div className="ca-day-body">
@@ -84,7 +83,7 @@ export default function Train({ me, onSaved }: { me: Me; onSaved: () => void }) 
                     </li>
                   ))}
                 </ol>
-                <button className="ca-btn ca-btn-glow ca-btn-block" onClick={() => start(i)}>Zaczynam trening 🔥</button>
+                <button className="ca-btn ca-btn-primary ca-btn-block" onClick={() => start(i)}>Zacznij trening</button>
               </div>
             )}
           </article>
@@ -170,14 +169,14 @@ function ActiveWorkout({
   return (
     <section className="ca-screen ca-workout">
       <header className="ca-wo-head">
-        <button className="ca-icon-btn" onClick={() => confirm("Przerwać trening? Postęp zostanie utracony.") && onCancel()} aria-label="Przerwij trening">✕</button>
+        <button className="ca-icon-btn" onClick={() => confirm("Przerwać trening? Postęp zostanie utracony.") && onCancel()} aria-label="Przerwij trening"><X size={20} aria-hidden="true" /></button>
         <div className="ca-wo-title">
           <span>{day.name}</span>
-          <b className="ca-mono">{fmtDuration(elapsed)}</b>
+          <b className="ca-num">{fmtDuration(elapsed)}</b>
         </div>
-        <button className="ca-btn ca-btn-sm" disabled={done === 0} onClick={() => setFinishing(true)}>Koniec</button>
+        <button className="ca-btn ca-btn-quiet ca-btn-sm" disabled={done === 0} onClick={() => setFinishing(true)}>Zakończ</button>
       </header>
-      <div className="ca-progress"><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+      <div className="ca-progress ca-wo-progress"><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
       <p className="ca-sub ca-center">{done} / {total} serii</p>
 
       {day.exercises.map((e, ei) => {
@@ -191,7 +190,7 @@ function ActiveWorkout({
               </div>
               <div className="ca-ex-map"><BodyMap scores={Object.fromEntries([...e.secondary.map((m) => [m, 1]), ...e.primary.map((m) => [m, 3])])} size="sm" sides={bestSide(Object.fromEntries(e.primary.map((m) => [m, 1])))} interactive={false} /></div>
             </div>
-            {e.notes && <p className="ca-ex-notes">💬 {e.notes}</p>}
+            {e.notes && <p className="ca-ex-notes"><MessageSquare size={14} aria-hidden="true" /> {e.notes}</p>}
             <div className="ca-sets">
               <div className="ca-set ca-set-head"><span>Seria</span><span>Powt.</span><span>kg</span><span /></div>
               {active.sets[ei].map((s, si) => (
@@ -199,7 +198,7 @@ function ActiveWorkout({
                   <span className="ca-set-n">{si + 1}</span>
                   <input inputMode="numeric" value={s.reps} onChange={(ev) => update(ei, si, { reps: ev.target.value })} aria-label={`${e.name}, seria ${si + 1}, powtórzenia`} />
                   <input inputMode="decimal" value={s.weight} onChange={(ev) => update(ei, si, { weight: ev.target.value })} aria-label={`${e.name}, seria ${si + 1}, ciężar`} />
-                  <button className="ca-check" onClick={() => toggle(ei, si)} aria-pressed={s.done} aria-label={s.done ? "Odznacz serię" : "Zalicz serię"}>✓</button>
+                  <button className="ca-check" onClick={() => toggle(ei, si)} aria-pressed={s.done} aria-label={s.done ? "Odznacz serię" : "Zalicz serię"}><Check size={18} strokeWidth={2.5} aria-hidden="true" /></button>
                 </div>
               ))}
             </div>
@@ -207,7 +206,7 @@ function ActiveWorkout({
         );
       })}
 
-      <button className="ca-btn ca-btn-glow ca-btn-block" disabled={done === 0} onClick={() => setFinishing(true)}>Zakończ trening</button>
+      <button className="ca-btn ca-btn-primary ca-btn-block" disabled={done === 0} onClick={() => setFinishing(true)}>Zakończ trening</button>
 
       {rest && <RestTimer rest={rest} onDone={() => setRest(null)} onAdd={(s) => setRest((r) => r && { ...r, until: r.until + s * 1000, total: r.total + s })} />}
 
@@ -217,14 +216,14 @@ function ActiveWorkout({
             <div className="ca-sheet-grip" />
             <h3>Jak poszło?</h3>
             <div className="ca-feel">
-              {["😮‍💨", "😐", "🙂", "💪", "🔥"].map((f, i) => (
-                <button key={f} className={feeling === i + 1 ? "is-on" : ""} onClick={() => setFeeling(i + 1)} aria-label={`Ocena ${i + 1} z 5`}>{f}</button>
+              {FEELINGS.map((f, i) => (
+                <button key={f} className={feeling === i + 1 ? "is-on" : ""} onClick={() => setFeeling(i + 1)} aria-pressed={feeling === i + 1}>{f}</button>
               ))}
             </div>
             <textarea className="ca-input" rows={2} placeholder="Notatka dla trenerki (opcjonalnie)" value={notes} onChange={(e) => setNotes(e.target.value)} />
             {done < total && <p className="ca-sub">Zaliczone {done} z {total} serii — zapiszemy tylko te odhaczone.</p>}
             {error && <p className="ca-error">{error}</p>}
-            <button className="ca-btn ca-btn-glow ca-btn-block" disabled={saving} onClick={save}>{saving ? "Zapisuję…" : "Zapisz trening"}</button>
+            <button className="ca-btn ca-btn-primary ca-btn-block" disabled={saving} onClick={save}>{saving ? "Zapisuję…" : "Zapisz trening"}</button>
           </div>
         </div>
       )}
@@ -245,21 +244,15 @@ function RestTimer({ rest, onDone, onAdd }: { rest: { until: number; total: numb
     }
   }, [left, onDone]);
   const pct = rest.total ? left / rest.total : 0;
-  const r = 26, c = 2 * Math.PI * r;
   return (
     <div className={`ca-rest${left === 0 ? " is-go" : ""}`} role="timer" aria-live="polite">
-      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r={r} stroke="rgba(255,255,255,.12)" strokeWidth="6" fill="none" />
-        <circle cx="32" cy="32" r={r} stroke="url(#restG)" strokeWidth="6" fill="none" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 32 32)" />
-        <defs><linearGradient id="restG"><stop offset="0" stopColor="#3ec5ff" /><stop offset="1" stopColor="#8b7bff" /></linearGradient></defs>
-      </svg>
       <div className="ca-rest-text">
-        <span>{left === 0 ? "Dawaj! 💥" : "Przerwa"}</span>
-        <b className="ca-mono">{fmtDuration(left)}</b>
+        <span>{left === 0 ? "Następna seria" : `Przerwa · ${rest.label}`}</span>
+        <b className="ca-num">{fmtDuration(left)}</b>
       </div>
-      <button className="ca-btn ca-btn-ghost ca-btn-sm" onClick={() => onAdd(15)}>+15s</button>
+      <button className="ca-btn ca-btn-quiet ca-btn-sm" onClick={() => onAdd(15)}>+15 s</button>
       <button className="ca-btn ca-btn-sm" onClick={onDone}>Pomiń</button>
+      <div className="ca-rest-bar" aria-hidden="true"><i style={{ width: `${pct * 100}%` }} /></div>
     </div>
   );
 }
@@ -280,18 +273,18 @@ function Summary({ day, sets, duration, records, onClose }: { day: PlanDay; sets
   return (
     <section className="ca-screen ca-summary">
       <Confetti />
-      <div className="ca-trophy" aria-hidden="true">🏆</div>
-      <h1 className="ca-h1 ca-center">Trening zaliczony!</h1>
+      <div className="ca-trophy" aria-hidden="true"><Trophy size={36} /></div>
+      <h1 className="ca-h1 ca-center">Trening zapisany</h1>
       <p className="ca-sub ca-center">{day.name}</p>
       <div className="ca-stat-row">
-        <div className="ca-stat"><b className="ca-mono">{fmtDuration(duration)}</b><span>czas</span></div>
+        <div className="ca-stat"><b className="ca-num">{fmtDuration(duration)}</b><span>czas</span></div>
         <div className="ca-stat"><b>{sets.length}</b><span>serii</span></div>
         <div className="ca-stat"><b>{reps}</b><span>powtórzeń</span></div>
         <div className="ca-stat"><b>{Math.round(volume).toLocaleString("pl-PL")}</b><span>kg objętości</span></div>
       </div>
       {records.length > 0 && (
         <div className="ca-card ca-records">
-          <h2 className="ca-h2">🏅 {records.length === 1 ? "Nowy rekord!" : `${records.length} nowe rekordy!`}</h2>
+          <h2 className="ca-h2"><Trophy size={18} aria-hidden="true" /> {records.length === 1 ? "Nowy rekord" : `Nowe rekordy: ${records.length}`}</h2>
           <ul>
             {records.map((r) => (
               <li key={r.name}>
@@ -305,11 +298,11 @@ function Summary({ day, sets, duration, records, onClose }: { day: PlanDay; sets
       <div className="ca-card">
         <h2 className="ca-h2">Dziś pracowały</h2>
         <BodyMap scores={scores} size="lg" />
-        <div className="ca-chips ca-center">
-          {topMuscles(scores, 6).map((m) => <span key={m} className="ca-chip">{MUSCLE_LABELS[m]} · {formatSets(scores[m] ?? 0)}</span>)}
-        </div>
+        <ul className="ca-rank ca-rank-plain">
+          {topMuscles(scores, 6).map((m) => <li key={m}><span>{MUSCLE_LABELS[m]}</span><b>{formatSets(scores[m] ?? 0)}</b></li>)}
+        </ul>
       </div>
-      <button className="ca-btn ca-btn-glow ca-btn-block" onClick={onClose}>Super, wracam</button>
+      <button className="ca-btn ca-btn-primary ca-btn-block" onClick={onClose}>Gotowe</button>
     </section>
   );
 }

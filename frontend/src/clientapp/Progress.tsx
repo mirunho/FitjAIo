@@ -4,6 +4,8 @@ import { dowShort, fmtDuration, lastDays, shortDate, today } from "./dates";
 import BodyMap, { HeatLegend } from "./BodyMap";
 import { formatSets, HEAT, toIntensity } from "./muscles";
 import { Bars, LineChart } from "./ui";
+import { FEELINGS } from "./workout";
+import { ChartNoAxesCombined } from "lucide-react";
 
 const RANGES = [7, 30, 90] as const;
 
@@ -35,7 +37,7 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
     try {
       await api.setWeight(today(), v);
       setKg("");
-      setMsg("Zapisane ✓");
+      setMsg("Zapisane.");
       onChanged();
     } catch (err) {
       setMsg(errorMessage(err));
@@ -57,10 +59,10 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
         <div className="ca-stat"><b>{stats?.workouts.length ?? "–"}</b><span>treningów</span></div>
         <div className="ca-stat"><b>{totalSets || "–"}</b><span>serii</span></div>
         <div className="ca-stat"><b>{totalVolume ? `${(totalVolume / 1000).toLocaleString("pl-PL", { maximumFractionDigits: 1 })} t` : "–"}</b><span>podniesione</span></div>
-        <div className="ca-stat"><b>{stats?.streak ?? "–"}🔥</b><span>dni z rzędu</span></div>
+        <div className="ca-stat"><b>{stats?.streak ?? "–"}</b><span>dni z rzędu</span></div>
       </div>
 
-      <div className="ca-card ca-card-hero">
+      <div className="ca-card">
         <div className="ca-row-between">
           <h2 className="ca-h2">Mapa mięśni</h2>
           <HeatLegend />
@@ -78,7 +80,7 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
           </ul>
         )}
         {ranking.length > 0 && untrained.length > 0 && (
-          <p className="ca-hint">💡 Mniej uwagi dostały: {untrained.slice(0, 4).map((m) => MUSCLE_LABELS[m].toLowerCase()).join(", ")}.</p>
+          <p className="ca-hint">Mniej uwagi dostały: {untrained.slice(0, 4).map((m) => MUSCLE_LABELS[m].toLowerCase()).join(", ")}.</p>
         )}
       </div>
 
@@ -88,7 +90,7 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
           values={days7.map((d) => (stats?.water[d] ?? 0) / 1000)}
           labels={days7.map(dowShort)}
           max={(me.targets.water_ml || 2000) / 1000}
-          color="linear-gradient(180deg,#6fd8ff,#2f6bff)"
+          color="var(--ca-water)"
           highlight={6}
           unit=" l"
         />
@@ -100,7 +102,7 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
           values={days7.map((d) => Math.round(stats?.nutrition[d]?.kcal ?? 0))}
           labels={days7.map(dowShort)}
           max={me.targets.kcal || undefined}
-          color="linear-gradient(180deg,#ffc35c,#ff4d8d)"
+          color="var(--ca-accent)"
           highlight={6}
           unit=" kcal"
         />
@@ -123,7 +125,7 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
           <input className="ca-input" inputMode="decimal" placeholder="Dzisiejsza waga, kg" value={kg} onChange={(e) => { setKg(e.target.value); setMsg(""); }} />
           <button className="ca-btn" disabled={!kg}>Zapisz</button>
         </form>
-        {msg && <p className="ca-sub">{msg}</p>}
+        {msg && <p className="ca-sub" role="status">{msg}</p>}
       </div>
 
       <h2 className="ca-h2">Historia treningów</h2>
@@ -136,12 +138,12 @@ export default function Progress({ me, version, onChanged }: { me: Me; version: 
                 <b>{w.day_name}</b>
                 <span>{w.sets} serii · {Math.round(w.volume).toLocaleString("pl-PL")} kg{w.duration_sec ? ` · ${fmtDuration(w.duration_sec)}` : ""}</span>
               </div>
-              <span className="ca-hist-feel">{["", "😮‍💨", "😐", "🙂", "💪", "🔥"][w.feeling] ?? ""}</span>
+              <span className="ca-hist-feel">{FEELINGS[w.feeling - 1] ?? ""}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="ca-card ca-empty"><div className="ca-empty-icon">📈</div><p>Tu pojawi się każdy zapisany trening.</p></div>
+        <div className="ca-card ca-empty"><ChartNoAxesCombined size={28} aria-hidden="true" /><p>Tu pojawi się każdy zapisany trening.</p></div>
       )}
     </section>
   );

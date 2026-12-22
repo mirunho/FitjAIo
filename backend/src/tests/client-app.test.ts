@@ -62,11 +62,10 @@ describe("coach", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("is protected by ADMIN_TOKEN, but the exercise library is public", async () => {
+  it("is open while admin login is off, and serves the exercise library", async () => {
     process.env.ADMIN_TOKEN = "secret";
     const app = buildApp();
-    expect((await app.inject({ method: "GET", url: "/api/coach/clients" })).statusCode).toBe(401);
-    expect((await app.inject({ method: "GET", url: "/api/coach/clients", headers: { "x-admin-token": "secret" } })).statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: "/api/coach/clients" })).statusCode).toBe(200);
     const lib = await app.inject({ method: "GET", url: "/api/exercises" });
     expect(lib.statusCode).toBe(200);
     expect(lib.json().exercises.length).toBeGreaterThan(40);
@@ -187,10 +186,8 @@ describe("manifest", () => {
 
 describe("demo client", () => {
   it("creates a client with plan, history and a working app link", async () => {
-    process.env.ADMIN_TOKEN = "secret";
     const app = buildApp();
-    expect((await app.inject({ method: "POST", url: "/api/coach/demo" })).statusCode).toBe(401);
-    const { id, token } = (await app.inject({ method: "POST", url: "/api/coach/demo", headers: { "x-admin-token": "secret" } })).json();
+    const { id, token } = (await app.inject({ method: "POST", url: "/api/coach/demo" })).json();
     expect(id).toBeGreaterThan(0);
     const me = (await app.inject({ method: "GET", url: "/api/me", headers: { "x-client-token": token } })).json();
     expect(me.plan).toHaveLength(3);
@@ -198,5 +195,16 @@ describe("demo client", () => {
     expect(stats.workouts.length).toBe(7);
     expect(Object.keys(stats.muscles).length).toBeGreaterThan(8);
     expect(stats.weight.length).toBeGreaterThan(3);
+  });
+});
+
+describe("demo link", () => {
+  it("reuses one fresh demo client for /app without a personal link", async () => {
+    const app = buildApp();
+    const a = (await app.inject({ method: "GET", url: "/api/demo" })).json().token;
+    const b = (await app.inject({ method: "GET", url: "/api/demo" })).json().token;
+    expect(a).toBe(b);
+    const me = await app.inject({ method: "GET", url: "/api/me", headers: { "x-client-token": a } });
+    expect(me.json().name).toBe("Ola Demo");
   });
 });

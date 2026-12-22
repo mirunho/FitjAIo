@@ -3,6 +3,12 @@ import Body, { type ExtendedBodyPart } from "react-muscle-highlighter";
 import { MUSCLE_LABELS, type Muscle } from "./api";
 import { formatSets, HEAT, toIntensity } from "./muscles";
 
+// The library's own artwork paints every part #3f3f3f, which ignores defaultFill,
+// so untrained muscles and the rest of the figure get explicit light fills.
+const REST_FILL = "#ece4dd";
+const SKIN_FILL = "#e4d9d1";
+const NON_MUSCLE = ["hands", "feet", "knees", "ankles", "neck"];
+
 const FRONT: Muscle[] = ["chest", "deltoids", "biceps", "forearm", "abs", "obliques", "quadriceps", "adductors", "tibialis", "calves", "trapezius"];
 const BACK: Muscle[] = ["trapezius", "deltoids", "upper-back", "lower-back", "triceps", "forearm", "gluteal", "hamstring", "calves", "adductors"];
 
@@ -20,13 +26,14 @@ export default function BodyMap({ scores, size = "md", sides = "both", interacti
 
   const data: ExtendedBodyPart[] = useMemo(
     () => [
-      { slug: "head", styles: { fill: "#3a3046" } },
-      { slug: "hair", styles: { fill: "#4b3a5c" } },
-      ...(Object.entries(intensity) as [Muscle, number][]).map(([slug, i]) => ({
-        slug,
-        intensity: i,
-        styles: picked === slug ? { stroke: "#fff", strokeWidth: 3 } : undefined,
-      })),
+      { slug: "head", styles: { fill: SKIN_FILL } },
+      { slug: "hair", styles: { fill: "#cdbfb5" } },
+      ...NON_MUSCLE.map((slug) => ({ slug, styles: { fill: SKIN_FILL } }) as ExtendedBodyPart),
+      ...(Object.keys(MUSCLE_LABELS) as Muscle[]).map((slug) => {
+        const i = intensity[slug];
+        const stroke = picked === slug ? { stroke: "#241a22", strokeWidth: 2.5 } : {};
+        return i ? { slug, intensity: i, styles: Object.keys(stroke).length ? stroke : undefined } : { slug, styles: { fill: REST_FILL, ...stroke } };
+      }),
     ],
     [intensity, picked]
   );
@@ -40,9 +47,9 @@ export default function BodyMap({ scores, size = "md", sides = "both", interacti
         side={side}
         gender="female"
         colors={HEAT}
-        border="rgba(255,255,255,0.14)"
-        defaultFill="#2b2436"
-        defaultStroke="#16111d"
+        border="#cfc2b8"
+        defaultFill="#ece4dd"
+        defaultStroke="#d8cbc1"
         defaultStrokeWidth={1}
         onBodyPartPress={onPress}
       />
@@ -55,7 +62,6 @@ export default function BodyMap({ scores, size = "md", sides = "both", interacti
 
   return (
     <figure className={`ca-bm ca-bm-${size}`}>
-      <div className="ca-bm-glow" aria-hidden="true" />
       <div className="ca-bm-bodies">
         {sides !== "back" && render("front")}
         {sides !== "front" && render("back")}
@@ -67,7 +73,7 @@ export default function BodyMap({ scores, size = "md", sides = "both", interacti
         </figcaption>
       )}
       {!picked && caption && <figcaption className="ca-bm-caption">{caption}</figcaption>}
-      {!visible && !picked && <figcaption className="ca-bm-caption">Zrób pierwszy trening — mięśnie zaczną się tu świecić ✨</figcaption>}
+      {!visible && !picked && <figcaption className="ca-bm-caption">Po pierwszym treningu zobaczysz tu, które mięśnie pracowały.</figcaption>}
     </figure>
   );
 }

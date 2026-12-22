@@ -3,11 +3,14 @@ import { FastifyInstance } from "fastify";
 import { getDb } from "../db";
 import { requireAdmin } from "../auth";
 import { EXERCISES, MUSCLE_LABELS } from "../exercises";
-import { createDemoClient } from "../demo";
+import { demoToken } from "../demo";
 import { addDays, computeStats, DATE_RE, getPlan, savePlan, validatePlan, type ClientRow } from "../clientData";
 
 // Trainer-side endpoints for the client app: plans, goals, access links, activity.
 export async function coachRoutes(app: FastifyInstance) {
+  // Token of the demo client, so /app without a personal link shows the app with data.
+  app.get("/api/demo", async () => ({ token: demoToken() }));
+
   app.get("/api/exercises", async () => ({ exercises: EXERCISES, muscles: MUSCLE_LABELS }));
 
   app.addHook("preHandler", async (req, reply) => {
@@ -67,7 +70,12 @@ export async function coachRoutes(app: FastifyInstance) {
   );
 
   // One click demo client with a plan and two weeks of history.
-  app.post("/api/coach/demo", async (_req, reply) => reply.status(201).send(createDemoClient()));
+  app.post("/api/coach/demo", async (_req, reply) => {
+    // Reuse the same demo client that /app shows, so there is only ever one.
+    const token = demoToken();
+    const row = getDb().prepare("SELECT id FROM clients WHERE access_token=?").get(token) as { id: number };
+    return reply.status(201).send({ id: row.id, token });
+  });
 
   // Generate (or regenerate, revoking the old one) the client's personal app link.
   app.post<{ Params: { id: string } }>("/api/coach/clients/:id/access", async (req, reply) => {
