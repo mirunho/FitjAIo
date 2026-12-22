@@ -36,9 +36,9 @@ export default function Landing() {
       <main>
         <Hero />
         <Online live={live} />
+        <Benefits />
         <Studio live={live} />
         <Schedule />
-        <Benefits />
         <Faq />
         <LeadForm />
         <Contact live={live} />
@@ -234,10 +234,10 @@ function Schedule() {
 
 function Benefits() {
   return (
-    <section className="lp-section lp-benefits-section">
-      <div className="lp-wrap lp-benefits-grid">
+    <section className="lp-section lp-why">
+      <div className="lp-wrap">
         <h2>Dlaczego FitDomek</h2>
-        <dl className="lp-benefits">
+        <dl className="lp-why-list">
           {BENEFITS.map((b) => (
             <div key={b.title}>
               <dt>{b.title}</dt>
@@ -253,7 +253,7 @@ function Benefits() {
 function Faq() {
   return (
     <section className="lp-section" id="faq">
-      <div className="lp-wrap lp-narrow">
+      <div className="lp-wrap lp-faq-grid">
         <h2>Pytania</h2>
         <div className="lp-faq">
           {FAQ.map((f) => (
@@ -395,21 +395,24 @@ function LeadForm() {
 function Contact({ live }: { live: LiveSite }) {
   return (
     <section className="lp-section lp-contact" id="kontakt">
-      <div className="lp-wrap lp-contact-grid">
-        <div>
-          <h2>Studio {SITE.name}</h2>
-          <p className="lp-contact-line">{SITE.address}</p>
-          <p className="lp-contact-line"><a href={SITE.phoneHref}>{SITE.phone}</a></p>
-          {live.email && <p className="lp-contact-line"><a href={`mailto:${live.email}`}>{live.email}</a></p>}
-          {live.hours && <p className="lp-contact-line lp-contact-hours">{live.hours}</p>}
-          <div className="lp-hero-ctas">
-            <a className="lp-btn" href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">Wyznacz trasę</a>
-            <a className="lp-btn lp-btn-ghost" href={SITE.phoneHref}>Zadzwoń</a>
+      <div className="lp-wrap">
+        <p className="lp-contact-big">
+          <a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">Astrowa 4,<br />Rębiechowo</a>
+        </p>
+        <div className="lp-contact-grid">
+          <div>
+            <p className="lp-contact-line">Studio {SITE.name} · {SITE.address}</p>
+            <p className="lp-contact-line"><a href={SITE.phoneHref}>{SITE.phone}</a></p>
+            {live.email && <p className="lp-contact-line"><a href={`mailto:${live.email}`}>{live.email}</a></p>}
+            {live.hours && <p className="lp-contact-line lp-contact-hours">{live.hours}</p>}
           </div>
-        </div>
-        <div className="lp-contact-card">
-          <p>Online trenujesz z każdego miejsca w Polsce.</p>
-          <p>Do studia dojedziesz z Gdańska, Żukowa, Banina i okolic lotniska.</p>
+          <div className="lp-contact-side">
+            <p>Online trenujesz z każdego miejsca w Polsce. Do studia dojedziesz z Gdańska, Żukowa, Banina i okolic lotniska.</p>
+            <div className="lp-hero-ctas">
+              <a className="lp-btn" href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">Wyznacz trasę</a>
+              <a className="lp-btn lp-btn-ghost" href={SITE.phoneHref}>Zadzwoń</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

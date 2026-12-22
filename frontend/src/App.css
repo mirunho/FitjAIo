@@ -11,9 +11,9 @@
   --text:          #221b17;
   --text2:         #675c54;
   --text3:         #8e837b;
-  --accent:        #b4532a;
-  --accent2:       #8a3d1c;
-  --accent-glow:   #f5e4d9;
+  --accent:        #2d5a45;
+  --accent2:       #1f4434;
+  --accent-glow:   #e3ece6;
   --danger:        #b3261e;
   --danger-bg:     #fbe9e7;
   --green:         #2f7a56;
@@ -24,7 +24,7 @@
   /* class type colours */
   --bs:   #6b4fa0; --bs-bg:  #efe9f7;
   --wc:   #2f7a56; --wc-bg:  #e3f1e9;
-  --pib:  #8a3d1c; --pib-bg: #f5e4d9;
+  --pib:  #1f4434; --pib-bg: #e3ece6;
   --to:   #9a5a1c; --to-bg:  #f8ecdd;
 
   --radius-sm: 8px;

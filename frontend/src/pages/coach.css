@@ -99,7 +99,7 @@
 }
 
 .co-demo { width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--accent); background: var(--accent-glow); color: var(--accent2); font-weight: 600; font: inherit; font-size: 13px; cursor: pointer; }
-.co-demo:hover:not(:disabled) { background: #f2d4db; }
+.co-demo:hover:not(:disabled) { background: #d3e3d8; }
 .co-demo:disabled { opacity: .6; cursor: default; }
 
 .co-error { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--danger-bg); border: 1px solid #f0c4bf; color: var(--danger); font-size: 13px; }

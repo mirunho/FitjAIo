@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Body, { type ExtendedBodyPart, type Slug } from "react-muscle-highlighter";
 
 // A sample week in the FitDomek app, played back on the hero: each day adds its
-// workout to the muscle map, so the figure warms up like embers.
+// workout to the muscle map, so the figure lights up green.
 type Scores = Partial<Record<Slug, number>>;
 
 const WEEK: { day: string; name: string; add: Scores }[] = [
@@ -15,9 +15,9 @@ const WEEK: { day: string; name: string; add: Scores }[] = [
   { day: "Nd", name: "Regeneracja", add: {} },
 ];
 
-const EMBER = ["#5c3626", "#8c4a2b", "#c2622f", "#e98c4e", "#ffc38c"];
-const BODY = "#3a302a";
-const SKIN = "#4a3e36";
+const EMBER = ["#2b4f3c", "#336a4c", "#4f8f66", "#86c493", "#d4f0c2"];
+const BODY = "#1d3128";
+const SKIN = "#2a3f35";
 const NON_MUSCLE: Slug[] = ["hands", "feet", "knees", "ankles", "neck", "head"];
 const MUSCLES: Slug[] = ["abs", "adductors", "biceps", "calves", "chest", "deltoids", "forearm", "gluteal", "hamstring", "lower-back", "obliques", "quadriceps", "tibialis", "trapezius", "triceps", "upper-back"];
 
@@ -44,7 +44,7 @@ export default function LiveWeek() {
   const data: ExtendedBodyPart[] = useMemo(() => {
     const scores = scoresUpTo(shown);
     return [
-      { slug: "hair", styles: { fill: "#55473e" } },
+      { slug: "hair", styles: { fill: "#2c4238" } },
       ...NON_MUSCLE.map((slug) => ({ slug, styles: { fill: SKIN } })),
       ...MUSCLES.map((slug) => {
         const v = scores[slug] ?? 0;
@@ -61,7 +61,7 @@ export default function LiveWeek() {
       <div className="lp-live-bodies" aria-hidden="true">
         {(["front", "back"] as const).map((side) => (
           <div key={side} className="lp-live-body">
-            <Body data={data} side={side} gender="female" border="#5a4b41" defaultFill={BODY} defaultStroke="#5a4b41" defaultStrokeWidth={1} />
+            <Body data={data} side={side} gender="female" border="#355046" defaultFill={BODY} defaultStroke="#355046" defaultStrokeWidth={1} />
           </div>
         ))}
       </div>

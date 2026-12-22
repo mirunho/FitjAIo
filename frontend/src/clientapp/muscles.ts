@@ -1,7 +1,7 @@
 import type { Me, Muscle, PlanDay } from "./api";
 
 // Heat scale from "touched" to "on fire". Index = intensity - 1.
-export const HEAT = ["#f3dccb", "#e6ad86", "#d07f4f", "#b4532a", "#7a3414"];
+export const HEAT = ["#dcebdf", "#a9cdb3", "#6fa684", "#2d5a45", "#173a2b"];
 
 export function toIntensity(scores: Partial<Record<Muscle, number>>): Partial<Record<Muscle, number>> {
   const max = Math.max(0, ...Object.values(scores).map((v) => v ?? 0));
