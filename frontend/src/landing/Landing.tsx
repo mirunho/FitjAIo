@@ -3,6 +3,8 @@ import axios from "axios";
 import { SITE, OFFERS, SCHEDULE, ONLINE_STEPS, BENEFITS, FAQ, type ServiceId } from "./site";
 import { captureAttribution, getAttribution, trackLead } from "./tracking";
 import { useSiteSettings, type LiveSite } from "./useSiteSettings";
+import { Check, Star } from "lucide-react";
+import "@fontsource-variable/manrope";
 import "./landing.css";
 
 const SERVICE_LABEL: Record<ServiceId, string> = {
@@ -31,10 +33,10 @@ export default function Landing() {
       <Header />
       <main>
         <Hero />
-        <Offers live={live} />
-        <Online />
-        <Benefits />
+        <Online live={live} />
+        <Studio live={live} />
         <Schedule />
+        <Benefits />
         <Faq />
         <LeadForm />
         <Contact live={live} />
@@ -49,12 +51,10 @@ function Header() {
   return (
     <header className="lp-header">
       <div className="lp-wrap lp-header-inner">
-        <a href="#top" className="lp-logo" aria-label={SITE.name}>
-          Fit<span>Domek</span>
-        </a>
+        <a href="#top" className="lp-logo" aria-label={SITE.name}>FitDomek</a>
         <nav className="lp-nav" aria-label="Sekcje">
-          <a href="#oferta">Oferta</a>
           <a href="#online">Online</a>
+          <a href="#studio">Studio</a>
           <a href="#grafik">Grafik</a>
           <a href="#kontakt">Kontakt</a>
         </nav>
@@ -67,115 +67,102 @@ function Header() {
   );
 }
 
+function Phone({ src, alt, className = "", eager = false }: { src: string; alt: string; className?: string; eager?: boolean }) {
+  return (
+    <div className={`lp-phone-frame ${className}`}>
+      <img src={src} alt={alt} width={390} height={844} loading={eager ? "eager" : "lazy"} decoding="async" />
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section className="lp-hero" id="top">
       <div className="lp-wrap lp-hero-grid">
-        <div>
-          <p className="lp-eyebrow">{SITE.tagline} · {SITE.area}</p>
-          <h1>
-            Silniejsza, sprawniejsza, pewniejsza siebie.
-            <em> W studiu albo online.</em>
-          </h1>
+        <div className="lp-hero-copy">
+          <h1>Trenuj z trenerką. W studiu albo online, z planem w telefonie.</h1>
           <p className="lp-hero-lead">
-            Treningi personalne i zajęcia w małych grupach w kameralnym studiu w Rębiechowie — oraz
-            prowadzenie online z planem rozpisanym specjalnie dla Ciebie, gdziekolwiek jesteś.
+            Studio treningowe dla kobiet w Rębiechowie: treningi personalne, małe grupy
+            i prowadzenie online w aplikacji FitDomek.
           </p>
           <div className="lp-hero-ctas">
             <button className="lp-btn" onClick={() => scrollToForm("online")}>Zacznij trenować online</button>
             <button className="lp-btn lp-btn-ghost" onClick={() => scrollToForm("personal")}>Trening w studiu</button>
           </div>
           <a className="lp-rating" href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">
-            <span className="lp-stars" aria-hidden="true">★★★★★</span>
+            <Star size={16} fill="currentColor" aria-hidden="true" />
             <strong>{SITE.googleRating}</strong> w opiniach Google
           </a>
         </div>
-        <div className="lp-hero-card" aria-hidden="true">
-          <div className="lp-hero-card-inner">
-            <span className="lp-chip">Twój plan · tydzień 1</span>
-            <ul>
-              <li><b>Dzień A</b><span>Przysiad z hantlą · 3×12</span></li>
-              <li><b>Dzień A</b><span>Hip thrust · 4×10</span></li>
-              <li><b>Dzień B</b><span>Wiosłowanie · 3×12</span></li>
-              <li><b>Dzień B</b><span>Plank · 3×40 s</span></li>
-            </ul>
-            <div className="lp-hero-card-foot">
-              <span>✓ Technika sprawdzona</span>
-              <span>Tydzień 1 / 8</span>
-            </div>
-          </div>
+        <div className="lp-hero-visual">
+          <Phone src="/landing/app-today.jpg" alt="Ekran „Dziś” w aplikacji FitDomek: trening na dziś, woda, kalorie i mapa mięśni" className="lp-phone-main" eager />
+          <Phone src="/landing/app-progress.jpg" alt="Ekran postępów: mapa trenowanych mięśni" className="lp-phone-back" eager />
         </div>
       </div>
     </section>
   );
 }
 
-function Offers({ live }: { live: LiveSite }) {
-  return (
-    <section className="lp-section" id="oferta">
-      <div className="lp-wrap">
-        <p className="lp-eyebrow">Oferta</p>
-        <h2>Wybierz formę, która pasuje do Twojego życia</h2>
-        <div className="lp-offers">
-          {OFFERS.map((o) => (
-            <article key={o.id} className={`lp-offer${o.featured ? " is-featured" : ""}`}>
-              {o.badge && <span className="lp-badge">{o.badge}</span>}
-              <h3>{o.title}</h3>
-              <p>{o.lead}</p>
-              <ul>
-                {o.points.map((p) => <li key={p}>{p}</li>)}
-              </ul>
-              <p className="lp-price">{live.prices[o.id] ?? "Cena po krótkiej konsultacji"}</p>
-              <button className={`lp-btn${o.featured ? "" : " lp-btn-ghost"}`} onClick={() => scrollToForm(o.id)}>
-                {o.cta}
-              </button>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Online() {
+function Online({ live }: { live: LiveSite }) {
+  const online = OFFERS.find((o) => o.id === "online")!;
   return (
     <section className="lp-section lp-online" id="online">
       <div className="lp-wrap">
-        <p className="lp-eyebrow">Prowadzenie online</p>
-        <h2>Trenerka personalna, nawet jeśli nie mieszkasz obok studia</h2>
-        <p className="lp-section-lead">
-          Nie musisz dojeżdżać ani dopasowywać się do grafiku. Dostajesz konkretny plan i stałe wsparcie,
-          a ćwiczysz wtedy, kiedy Ci pasuje — w domu, na siłowni albo na wyjeździe.
-        </p>
+        <div className="lp-online-grid">
+          <div>
+            <h2>Prowadzenie online. Trenerka i plan zawsze przy Tobie.</h2>
+            <p className="lp-section-lead">{online.lead}</p>
+            <ul className="lp-checks">
+              {online.points.map((p) => <li key={p}><Check size={18} aria-hidden="true" />{p}</li>)}
+            </ul>
+            <div className="lp-offer-foot">
+              <p className="lp-price">{live.prices.online ?? "Cena po krótkiej konsultacji"}</p>
+              <button className="lp-btn" onClick={() => scrollToForm("online")}>{online.cta}</button>
+            </div>
+          </div>
+          <figure className="lp-app-pair">
+            <Phone src="/landing/app-workout.jpg" alt="Trening w aplikacji: serie, ciężary i timer przerwy" />
+            <Phone src="/landing/app-food.jpg" alt="Dziennik wody i posiłków w aplikacji" />
+            <figcaption>Aplikacja FitDomek, przykładowe dane</figcaption>
+          </figure>
+        </div>
+
+        <h3 className="lp-steps-title">Jak zaczynamy</h3>
         <ol className="lp-steps">
           {ONLINE_STEPS.map((s, i) => (
             <li key={s.title}>
               <span className="lp-step-num">{i + 1}</span>
-              <h3>{s.title}</h3>
+              <h4>{s.title}</h4>
               <p>{s.text}</p>
             </li>
           ))}
         </ol>
-        <div className="lp-center">
-          <button className="lp-btn" onClick={() => scrollToForm("online")}>Chcę plan online</button>
-        </div>
       </div>
     </section>
   );
 }
 
-function Benefits() {
+function Studio({ live }: { live: LiveSite }) {
   return (
-    <section className="lp-section">
+    <section className="lp-section lp-studio" id="studio">
       <div className="lp-wrap">
-        <p className="lp-eyebrow">Dlaczego FitDomek</p>
-        <h2>Trening, który ma sens — i na który chce się wracać</h2>
-        <div className="lp-benefits">
-          {BENEFITS.map((b) => (
-            <div key={b.title} className="lp-benefit">
-              <h3>{b.title}</h3>
-              <p>{b.text}</p>
-            </div>
+        <h2>W studiu w Rębiechowie</h2>
+        <p className="lp-section-lead">Kameralne studio tylko dla kobiet. Bez tłumu, bez kolejek do sprzętu.</p>
+        <div className="lp-studio-list">
+          {OFFERS.filter((o) => o.id !== "online").map((o) => (
+            <article key={o.id} className="lp-studio-item">
+              <div>
+                <h3>{o.title}</h3>
+                <p>{o.lead}</p>
+              </div>
+              <ul className="lp-checks">
+                {o.points.map((p) => <li key={p}><Check size={18} aria-hidden="true" />{p}</li>)}
+              </ul>
+              <div className="lp-studio-foot">
+                <p className="lp-price">{live.prices[o.id] ?? "Cena po krótkiej konsultacji"}</p>
+                <button className="lp-btn lp-btn-ghost" onClick={() => scrollToForm(o.id)}>{o.cta}</button>
+              </div>
+            </article>
           ))}
         </div>
       </div>
@@ -187,8 +174,10 @@ function Schedule() {
   return (
     <section className="lp-section lp-schedule" id="grafik">
       <div className="lp-wrap">
-        <p className="lp-eyebrow">Zajęcia grupowe w studiu</p>
-        <h2>Grafik zajęć</h2>
+        <div className="lp-schedule-head">
+          <h2>Grafik zajęć grupowych</h2>
+          <button className="lp-btn lp-btn-ghost" onClick={() => scrollToForm("group")}>Zapisz się na zajęcia</button>
+        </div>
         <div className="lp-days">
           {SCHEDULE.map((d) => (
             <div key={d.day} className="lp-day">
@@ -205,9 +194,24 @@ function Schedule() {
             </div>
           ))}
         </div>
-        <div className="lp-center">
-          <button className="lp-btn lp-btn-ghost" onClick={() => scrollToForm("group")}>Zapisz się na zajęcia</button>
-        </div>
+      </div>
+    </section>
+  );
+}
+
+function Benefits() {
+  return (
+    <section className="lp-section lp-benefits-section">
+      <div className="lp-wrap lp-benefits-grid">
+        <h2>Dlaczego FitDomek</h2>
+        <dl className="lp-benefits">
+          {BENEFITS.map((b) => (
+            <div key={b.title}>
+              <dt>{b.title}</dt>
+              <dd>{b.text}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
@@ -217,8 +221,7 @@ function Faq() {
   return (
     <section className="lp-section" id="faq">
       <div className="lp-wrap lp-narrow">
-        <p className="lp-eyebrow">Pytania</p>
-        <h2>Najczęstsze pytania</h2>
+        <h2>Pytania</h2>
         <div className="lp-faq">
           {FAQ.map((f) => (
             <details key={f.q}>
@@ -278,8 +281,7 @@ function LeadForm() {
     <section className="lp-section lp-form-section" id="zapisy">
       <div className="lp-wrap lp-form-grid">
         <div>
-          <p className="lp-eyebrow">Zapisy</p>
-          <h2>Zrób pierwszy krok</h2>
+          <h2>Zapisz się</h2>
           <p className="lp-section-lead">
             Zostaw kontakt — odezwę się, porozmawiamy o Twoim celu i dobierzemy formę treningu.
             Bez zobowiązań.
@@ -362,7 +364,6 @@ function Contact({ live }: { live: LiveSite }) {
     <section className="lp-section lp-contact" id="kontakt">
       <div className="lp-wrap lp-contact-grid">
         <div>
-          <p className="lp-eyebrow">Kontakt</p>
           <h2>Studio {SITE.name}</h2>
           <p className="lp-contact-line">{SITE.address}</p>
           <p className="lp-contact-line"><a href={SITE.phoneHref}>{SITE.phone}</a></p>
@@ -374,8 +375,8 @@ function Contact({ live }: { live: LiveSite }) {
           </div>
         </div>
         <div className="lp-contact-card">
-          <p>Online trenujemy razem z każdego miejsca w Polsce.</p>
-          <p>Do studia najłatwiej dojechać z Gdańska, Żukowa, Banina i okolic lotniska.</p>
+          <p>Online trenujesz z każdego miejsca w Polsce.</p>
+          <p>Do studia dojedziesz z Gdańska, Żukowa, Banina i okolic lotniska.</p>
         </div>
       </div>
     </section>
