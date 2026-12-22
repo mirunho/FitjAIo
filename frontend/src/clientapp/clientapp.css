@@ -1,24 +1,24 @@
-/* FitDomek client app. Light and warm, in the landing page's colours: one rose
+/* FitDomek client app. Light and warm, in the landing page's colours: one clay
    accent for actions and progress, blue only for water, no glow or glass. */
 
 .ca {
   --ca-bg: #f6f2ee;
   --ca-surface: #ffffff;
   --ca-surface-2: #f0e9e3;
-  --ca-ink: #241a22;
-  --ca-ink-2: #6a5c65;
-  --ca-ink-3: #8f8189;
+  --ca-ink: #221b17;
+  --ca-ink-2: #675c54;
+  --ca-ink-3: #8e837b;
   --ca-line: #e7ddd5;
-  --ca-accent: #c4506a;
-  --ca-accent-ink: #9c3a52;
-  --ca-accent-soft: #f7e4e8;
+  --ca-accent: #b4532a;
+  --ca-accent-ink: #8a3d1c;
+  --ca-accent-soft: #f5e4d9;
   --ca-ok: #2f7a56;
   --ca-ok-soft: #e3f1e9;
   --ca-water: #2f6fa8;
   --ca-water-soft: #e6eff8;
   --ca-danger: #b3261e;
   --ca-radius: 16px;
-  --ca-shadow: 0 1px 2px rgba(36, 26, 34, .05), 0 6px 20px -14px rgba(36, 26, 34, .25);
+  --ca-shadow: 0 1px 2px rgba(34, 27, 23, .05), 0 6px 20px -14px rgba(34, 27, 23, .25);
 
   min-height: 100dvh;
   background: var(--ca-bg);
@@ -252,7 +252,7 @@ textarea.ca-input { resize: vertical; }
   display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px;
   padding: 12px 12px 16px 16px; border-radius: 16px; overflow: hidden;
   background: var(--ca-ink); color: #fff;
-  box-shadow: 0 12px 32px -12px rgba(36, 26, 34, .6);
+  box-shadow: 0 12px 32px -12px rgba(34, 27, 23, .6);
   animation: ca-up .25s cubic-bezier(.16, 1, .3, 1);
 }
 .ca-rest-text { display: grid; line-height: 1.15; min-width: 0; }
@@ -285,7 +285,7 @@ textarea.ca-input { resize: vertical; }
 .ca-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
 
 /* Sheet */
-.ca-sheet-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(36, 26, 34, .4); display: grid; align-items: end; animation: ca-fade .15s; }
+.ca-sheet-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(34, 27, 23, .4); display: grid; align-items: end; animation: ca-fade .15s; }
 .ca-sheet {
   width: min(540px, 100%); margin: 0 auto; max-height: 90dvh; overflow-y: auto;
   background: var(--ca-surface); border-radius: 20px 20px 0 0;
@@ -328,7 +328,7 @@ textarea.ca-input { resize: vertical; }
 /* Progress */
 .ca-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--ca-surface-2); }
 .ca-seg button { min-height: 38px; border: 0; border-radius: 9px; background: none; font-weight: 650; font-size: .875rem; color: var(--ca-ink-2); }
-.ca-seg button.is-on { background: var(--ca-surface); color: var(--ca-ink); box-shadow: 0 1px 2px rgba(36, 26, 34, .1); }
+.ca-seg button.is-on { background: var(--ca-surface); color: var(--ca-ink); box-shadow: 0 1px 2px rgba(34, 27, 23, .1); }
 .ca-rank { display: grid; gap: 8px; }
 .ca-rank li { display: grid; grid-template-columns: 110px 1fr 64px; align-items: center; gap: 10px; font-size: .875rem; }
 .ca-rank b { text-align: right; font-weight: 650; color: var(--ca-ink-2); }

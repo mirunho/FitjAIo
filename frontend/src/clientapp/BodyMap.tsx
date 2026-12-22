@@ -31,7 +31,7 @@ export default function BodyMap({ scores, size = "md", sides = "both", interacti
       ...NON_MUSCLE.map((slug) => ({ slug, styles: { fill: SKIN_FILL } }) as ExtendedBodyPart),
       ...(Object.keys(MUSCLE_LABELS) as Muscle[]).map((slug) => {
         const i = intensity[slug];
-        const stroke = picked === slug ? { stroke: "#241a22", strokeWidth: 2.5 } : {};
+        const stroke = picked === slug ? { stroke: "#221b17", strokeWidth: 2.5 } : {};
         return i ? { slug, intensity: i, styles: Object.keys(stroke).length ? stroke : undefined } : { slug, styles: { fill: REST_FILL, ...stroke } };
       }),
     ],

@@ -34,13 +34,13 @@ export function LineChart({ points }: { points: { label: string; value: number }
     <svg className="ca-line" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label="Wykres wagi">
       <defs>
         <linearGradient id="lineArea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#c4506a" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#c4506a" stopOpacity="0" />
+          <stop offset="0%" stopColor="#b4532a" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#b4532a" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={area} fill="url(#lineArea)" />
-      <path d={d} fill="none" stroke="#c4506a" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      {points.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.value)} r="3" fill="#fff" stroke="#c4506a" strokeWidth="1.5" />)}
+      <path d={d} fill="none" stroke="#b4532a" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      {points.map((p, i) => <circle key={i} cx={x(i)} cy={y(p.value)} r="3" fill="#fff" stroke="#b4532a" strokeWidth="1.5" />)}
     </svg>
   );
 }
@@ -55,7 +55,7 @@ export function Confetti() {
     const dpr = window.devicePixelRatio || 1;
     const W = (canvas.width = window.innerWidth * dpr);
     const H = (canvas.height = window.innerHeight * dpr);
-    const colors = ["#c4506a", "#86283f", "#e49aab", "#c98a3b", "#2f6fa8", "#241a22"];
+    const colors = ["#b4532a", "#7a3414", "#e6ad86", "#c98a3b", "#2f6fa8", "#221b17"];
     const parts = Array.from({ length: 110 }, () => ({
       x: W / 2 + (Math.random() - 0.5) * W * 0.2,
       y: H * 0.35,
