@@ -42,6 +42,8 @@ export const OFFERS: Offer[] = [
     lead: "Plan rozpisany pod Ciebie i trenerka w kieszeni — trenujesz w domu, na siłowni albo w podróży.",
     points: [
       "Plan treningowy dopasowany do celu, sprzętu i grafiku",
+      "Aplikacja FitDomek: plan, timer przerw, dziennik diety i wody",
+      "Mapa mięśni pokazująca, co już wytrenowałaś",
       "Analiza techniki z Twoich nagrań wideo",
       "Regularne podsumowania i korekty planu",
       "Kontakt z trenerką na bieżąco",
@@ -100,8 +102,8 @@ export const SCHEDULE = [
 export const ONLINE_STEPS = [
   { title: "Zgłoszenie", text: "Zostawiasz kontakt w formularzu — oddzwaniam lub piszę, zwykle tego samego dnia." },
   { title: "Konsultacja", text: "Rozmawiamy o celu, zdrowiu, doświadczeniu, sprzęcie i ilości czasu, jaką masz." },
-  { title: "Plan dla Ciebie", text: "Dostajesz rozpisany plan: ćwiczenia, serie, powtórzenia i wskazówki techniczne." },
-  { title: "Prowadzenie", text: "Wysyłasz nagrania i postępy, ja koryguję technikę i dopasowuję plan na bieżąco." },
+  { title: "Plan w aplikacji", text: "Dostajesz plan w aplikacji FitDomek na telefonie: ćwiczenia, serie, ciężary, timer przerw i wskazówki techniczne." },
+  { title: "Prowadzenie", text: "Odhaczasz treningi, wpisujesz posiłki i wodę — widzę Twoje postępy i dopasowuję plan na bieżąco." },
 ];
 
 export const BENEFITS = [

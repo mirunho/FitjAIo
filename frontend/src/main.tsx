@@ -8,13 +8,22 @@ import Landing from './landing/Landing'
 // eslint-disable-next-line react-refresh/only-export-components
 const Panel = lazy(() => import('./App.tsx'))
 
-const isPanel = window.location.pathname.startsWith('/panel')
+// eslint-disable-next-line react-refresh/only-export-components
+const ClientApp = lazy(() => import('./clientapp/ClientApp.tsx'))
+
+const path = window.location.pathname
+const isPanel = path.startsWith('/panel')
+const isClientApp = path === '/app' || path.startsWith('/app/')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {isPanel ? (
       <Suspense fallback={null}>
         <Panel />
+      </Suspense>
+    ) : isClientApp ? (
+      <Suspense fallback={null}>
+        <ClientApp />
       </Suspense>
     ) : (
       <Landing />

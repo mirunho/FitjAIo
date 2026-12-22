@@ -11,6 +11,8 @@ import { registrationRoutes } from "./routes/registrations";
 import { cancelledClassesRoutes } from "./routes/cancelled-classes";
 import { leadRoutes } from "./routes/leads";
 import { siteRoutes } from "./routes/site";
+import { coachRoutes } from "./routes/coach";
+import { meRoutes } from "./routes/me";
 import { getDb } from "./db";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,6 +37,8 @@ await app.register(registrationRoutes);
 await app.register(cancelledClassesRoutes);
 await app.register(leadRoutes);
 await app.register(siteRoutes);
+await app.register(coachRoutes);
+await app.register(meRoutes);
 
 app.get("/health", async () => ({ status: "ok" }));
 

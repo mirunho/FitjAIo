@@ -53,6 +53,102 @@ export const SITE_SETTINGS_SQL = `
     );
 `;
 
+export const CLIENT_APP_SQL = `
+    CREATE TABLE IF NOT EXISTS plan_days (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      focus TEXT DEFAULT '',
+      position INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS plan_exercises (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      day_id INTEGER NOT NULL REFERENCES plan_days(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      primary_muscles TEXT NOT NULL DEFAULT '[]',
+      secondary_muscles TEXT NOT NULL DEFAULT '[]',
+      sets INTEGER NOT NULL DEFAULT 3,
+      reps TEXT DEFAULT '',
+      weight TEXT DEFAULT '',
+      rest_sec INTEGER NOT NULL DEFAULT 60,
+      notes TEXT DEFAULT '',
+      position INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS workout_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+      day_name TEXT NOT NULL,
+      date TEXT NOT NULL,
+      duration_sec INTEGER DEFAULT 0,
+      feeling INTEGER DEFAULT 0,
+      notes TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    -- Snapshot of exercise name and muscles, so editing the plan never rewrites history.
+    CREATE TABLE IF NOT EXISTS set_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      workout_id INTEGER NOT NULL REFERENCES workout_logs(id) ON DELETE CASCADE,
+      exercise_name TEXT NOT NULL,
+      primary_muscles TEXT NOT NULL DEFAULT '[]',
+      secondary_muscles TEXT NOT NULL DEFAULT '[]',
+      set_index INTEGER NOT NULL,
+      reps INTEGER DEFAULT 0,
+      weight REAL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS water_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+      date TEXT NOT NULL,
+      ml INTEGER NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS meals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+      date TEXT NOT NULL,
+      time TEXT DEFAULT '',
+      name TEXT NOT NULL,
+      kcal INTEGER DEFAULT 0,
+      protein REAL DEFAULT 0,
+      carbs REAL DEFAULT 0,
+      fat REAL DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS weight_logs (
+      client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+      date TEXT NOT NULL,
+      kg REAL NOT NULL,
+      PRIMARY KEY (client_id, date)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_workout_client_date ON workout_logs(client_id, date);
+    CREATE INDEX IF NOT EXISTS idx_water_client_date ON water_logs(client_id, date);
+    CREATE INDEX IF NOT EXISTS idx_meals_client_date ON meals(client_id, date);
+`;
+
+// Columns added to the existing clients table for the client app.
+const CLIENT_COLUMNS: [string, string][] = [
+  ["access_token", "TEXT"],
+  ["water_goal_ml", "INTEGER DEFAULT 2000"],
+  ["kcal_goal", "INTEGER DEFAULT 0"],
+  ["protein_goal", "INTEGER DEFAULT 0"],
+];
+
+export function migrateClientApp(db: Database.Database) {
+  const cols = (db.prepare("PRAGMA table_info(clients)").all() as { name: string }[]).map((c) => c.name);
+  for (const [name, type] of CLIENT_COLUMNS) {
+    if (!cols.includes(name)) db.exec(`ALTER TABLE clients ADD COLUMN ${name} ${type}`);
+  }
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_token ON clients(access_token)");
+  db.exec(CLIENT_APP_SQL);
+}
+
 function migrate(db: Database.Database) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS group_sessions (
@@ -113,6 +209,7 @@ function migrate(db: Database.Database) {
   `);
   db.exec(LEADS_SQL);
   db.exec(SITE_SETTINGS_SQL);
+  migrateClientApp(db);
 
   // Seed historical data once — tracked via _meta so it never runs twice
   const seeded = db.prepare("SELECT value FROM _meta WHERE key='seeded'").get();

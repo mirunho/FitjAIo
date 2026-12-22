@@ -4,9 +4,10 @@ import PersonalTraining from "./pages/PersonalTraining";
 import WomenRegistration from "./pages/WomenRegistration";
 import Leads from "./pages/Leads";
 import SiteSettingsPage from "./pages/SiteSettingsPage";
+import Coach from "./pages/Coach";
 import "./App.css";
 
-type Tab = "group" | "personal" | "registration" | "leads" | "site";
+type Tab = "group" | "personal" | "registration" | "leads" | "site" | "coach";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("group");
@@ -39,6 +40,12 @@ export default function App() {
               Zapisy
             </button>
             <button
+              className={`nav-btn${tab === "coach" ? " active" : ""}`}
+              onClick={() => setTab("coach")}
+            >
+              Plany online
+            </button>
+            <button
               className={`nav-btn${tab === "leads" ? " active" : ""}`}
               onClick={() => setTab("leads")}
             >
@@ -59,6 +66,7 @@ export default function App() {
         {tab === "registration" && <WomenRegistration />}
         {tab === "leads" && <Leads />}
         {tab === "site" && <SiteSettingsPage />}
+        {tab === "coach" && <Coach />}
       </main>
     </div>
   );
