@@ -2,6 +2,7 @@ import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
 import Fastify from "fastify";
+import { adminGuard, authRoutes, prepareFirstAdmin } from "./auth";
 import cors from "@fastify/cors";
 import staticFiles from "@fastify/static";
 import { sessionRoutes } from "./routes/sessions";
@@ -32,6 +33,10 @@ await app.register(cors, {
   methods: ["GET", "HEAD", "POST", "PUT", "DELETE"],
 });
 
+adminGuard(app);
+prepareFirstAdmin();
+
+await app.register(authRoutes);
 await app.register(sessionRoutes);
 await app.register(clientRoutes);
 await app.register(aiRoutes);

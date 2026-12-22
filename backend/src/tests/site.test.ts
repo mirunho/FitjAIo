@@ -2,10 +2,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Fastify from "fastify";
 import Database from "better-sqlite3";
 import { resetDb, SITE_SETTINGS_SQL } from "../db";
+import { asAdmin } from "./helpers";
 import { siteRoutes } from "../routes/site";
 
 function buildApp() {
-  const app = Fastify();
+  const app = asAdmin(Fastify());
   app.register(siteRoutes);
   return app;
 }
@@ -16,11 +17,9 @@ beforeEach(() => {
   const db = new Database(":memory:");
   db.exec(SITE_SETTINGS_SQL);
   resetDb(db);
-  delete process.env.ADMIN_TOKEN;
 });
 
 afterEach(() => {
-  delete process.env.ADMIN_TOKEN;
   process.env.NODE_ENV = ORIGINAL_ENV;
 });
 
@@ -67,8 +66,10 @@ describe("PUT /api/site", () => {
     expect(res.json().error).toContain(msg);
   });
 
-  it("accepts edits while admin login is off", async () => {
-    process.env.NODE_ENV = "production";
-    expect((await buildApp().inject({ method: "PUT", url: "/api/site", payload })).statusCode).toBe(200);
+  it("refuses edits without a trainer login", async () => {
+    const app = Fastify();
+    app.register(siteRoutes);
+    expect((await app.inject({ method: "PUT", url: "/api/site", payload })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/api/site" })).statusCode).toBe(200);
   });
 });

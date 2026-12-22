@@ -1,11 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import Fastify from "fastify";
 import Database from "better-sqlite3";
 import { resetDb, LEADS_SQL } from "../db";
+import { asAdmin } from "./helpers";
 import { leadRoutes, resetLeadRateLimit } from "../routes/leads";
 
 function buildApp() {
-  const app = Fastify();
+  const app = asAdmin(Fastify());
   app.register(leadRoutes);
   return app;
 }
@@ -26,11 +27,6 @@ beforeEach(() => {
   db.exec(LEADS_SQL);
   resetDb(db);
   resetLeadRateLimit();
-  delete process.env.ADMIN_TOKEN;
-});
-
-afterEach(() => {
-  delete process.env.ADMIN_TOKEN;
 });
 
 describe("POST /api/leads", () => {
@@ -88,9 +84,11 @@ describe("POST /api/leads", () => {
 });
 
 describe("admin endpoints", () => {
-  it("are open while admin login is off", async () => {
-    process.env.ADMIN_TOKEN = "secret";
-    expect((await buildApp().inject({ method: "GET", url: "/api/leads" })).statusCode).toBe(200);
+  it("can be read only with a trainer login", async () => {
+    const app = Fastify();
+    app.register(leadRoutes);
+    expect((await app.inject({ method: "GET", url: "/api/leads" })).statusCode).toBe(401);
+    expect((await app.inject({ method: "POST", url: "/api/leads", payload: valid })).statusCode).toBe(201);
   });
 
   it("updates status and deletes a lead", async () => {

@@ -1,13 +1,14 @@
-// Shared admin-token handling for panel tabs that call protected endpoints.
-const TOKEN_KEY = "fitdomek_admin_token";
+import type { AxiosInstance } from "axios";
 
-export function adminHeaders(): Record<string, string> {
-  const t = localStorage.getItem(TOKEN_KEY);
-  return t ? { "x-admin-token": t } : {};
-}
+// The panel signs in with a session cookie (see AuthGate). When any call answers
+// 401 the session has ended, and the gate shows the login screen again.
+export const LOGGED_OUT_EVENT = "fd:logged-out";
 
-export function setAdminToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token);
+export function watch401(instance: AxiosInstance) {
+  instance.interceptors.response.use(undefined, (err) => {
+    if (err?.response?.status === 401) window.dispatchEvent(new Event(LOGGED_OUT_EVENT));
+    return Promise.reject(err);
+  });
 }
 
 // Editable landing-page content, as served by GET /api/site.

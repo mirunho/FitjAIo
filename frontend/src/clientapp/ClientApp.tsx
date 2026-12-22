@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Beef, CalendarDays, ChartNoAxesCombined, Check, ChevronRight, Droplet, Dumbbell, Flame, House, Plus, Utensils, type LucideIcon } from "lucide-react";
-import { api, clearToken, demoLogin, installPwaMeta, isUnauthorized, MUSCLE_LABELS, NATIVE, readToken, saveToken, tokenFromInput, type DayData, type Me, type Stats } from "./api";
+import { api, clearToken, clientLogin, demoLogin, errorMessage, installPwaMeta, isUnauthorized, MUSCLE_LABELS, readToken, saveToken, tokenFromInput, type DayData, type Me, type Stats } from "./api";
 import { dowShort, greeting, lastDays, today } from "./dates";
 import BodyMap from "./BodyMap";
 import Train from "./Train";
-import { bestSide, dayMuscles, nextDayIndex, topMuscles } from "./muscles";
+import { bestSide, dayMuscles, exercisesCount, nextDayIndex, setsCount, topMuscles } from "./muscles";
 import { buildActive, loadActive, storeActive } from "./workout";
 import Food from "./Food";
 import Progress from "./Progress";
@@ -37,13 +37,8 @@ export default function ClientApp() {
 
   useEffect(() => {
     let alive = true;
-    if (!token) {
-      // The store app asks for the code first (see Welcome below).
-      if (NATIVE) return;
-      // On the web, no personal link yet: open the demo client so the app can be seen.
-      demoLogin().then((t) => alive && setToken(t)).catch(() => alive && setOffline(true));
-      return () => { alive = false; };
-    }
+    // Without a token the Welcome screen asks for a login, a link or the demo.
+    if (!token) return;
     installPwaMeta(token);
     api.me()
       .then((m) => alive && setMe(m))
@@ -66,7 +61,7 @@ export default function ClientApp() {
   const go = (t: Tab) => { setTab(t); window.scrollTo({ top: 0 }); };
 
   if (offline) return <Offline />;
-  if (!token && NATIVE) return <Welcome onToken={setToken} onOffline={() => setOffline(true)} />;
+  if (!token) return <Welcome onToken={setToken} onOffline={() => setOffline(true)} />;
   if (!me) return <div className="ca"><p className="ca-loading" role="status">Ładuję…</p></div>;
 
   return (
@@ -83,12 +78,13 @@ export default function ClientApp() {
             }}
             onWater={async (ml) => { await api.addWater(today(), ml); reload(); }}
             go={go}
+            account={!me.has_login && !me.is_demo ? <AccountCard onDone={(email) => setMe({ ...me, email, has_login: true })} /> : null}
           />
         )}
         {tab === "train" && <Train me={me} onSaved={reload} />}
         {tab === "food" && <Food me={me} date={date} setDate={setDate} day={day} reload={reload} />}
         {tab === "progress" && <Progress me={me} version={version} onChanged={reload} />}
-        {tab === "progress" && NATIVE && (
+        {tab === "progress" && (
           <button className="ca-btn ca-btn-quiet ca-logout" onClick={() => { clearToken(); setMe(null); setToken(null); go("today"); }}>
             Wyloguj
           </button>
@@ -107,9 +103,9 @@ export default function ClientApp() {
 }
 
 function Today({
-  me, day, week, onStart, onWater, go,
+  me, day, week, onStart, onWater, go, account,
 }: {
-  me: Me; day: DayData | null; week: Stats | null; onStart: (i: number) => void; onWater: (ml: number) => Promise<void>; go: (t: Tab) => void;
+  me: Me; day: DayData | null; week: Stats | null; onStart: (i: number) => void; onWater: (ml: number) => Promise<void>; go: (t: Tab) => void; account: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
   const first = me.name.split(" ")[0];
@@ -146,6 +142,8 @@ function Today({
         ))}
       </ol>
 
+      {account}
+
       {trainedToday ? (
         <div className="ca-card ca-done-today">
           <span className="ca-done-badge"><Check size={20} strokeWidth={2.5} aria-hidden="true" /></span>
@@ -159,7 +157,7 @@ function Today({
           <div className="ca-next-text">
             <p className="ca-sub">Trening na dziś</p>
             <h2>{nextDay.name}</h2>
-            <p className="ca-meta">{nextDay.exercises.length} ćwiczeń · {nextDay.exercises.reduce((a, e) => a + e.sets, 0)} serii</p>
+            <p className="ca-meta">{exercisesCount(nextDay.exercises.length)} · {setsCount(nextDay.exercises.reduce((a, e) => a + e.sets, 0))}</p>
             <p className="ca-meta">{topMuscles(dayMuscles(nextDay), 3).map((m) => MUSCLE_LABELS[m]).join(", ")}</p>
             <button className="ca-btn ca-btn-primary" onClick={() => onStart(next)}>Zacznij trening</button>
           </div>
@@ -231,13 +229,25 @@ function Meter({
 }
 
 function Welcome({ onToken, onOffline }: { onToken: (t: string) => void; onOffline: () => void }) {
-  const [value, setValue] = useState("");
+  const [mode, setMode] = useState<"login" | "code">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const login = async (e: React.FormEvent) => {
     e.preventDefault();
-    const t = tokenFromInput(value);
+    setError("");
+    setBusy(true);
+    try { onToken(await clientLogin(email, password)); }
+    catch (err) { setError(errorMessage(err, "Nie udało się zalogować. Sprawdź internet i spróbuj ponownie.")); }
+    finally { setBusy(false); }
+  };
+
+  const useCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const t = tokenFromInput(code);
     if (!t) { setError("To nie wygląda na link ani kod od trenerki. Skopiuj go jeszcze raz."); return; }
     saveToken(t);
     onToken(t);
@@ -248,23 +258,83 @@ function Welcome({ onToken, onOffline }: { onToken: (t: string) => void; onOffli
     try { onToken(await demoLogin()); } catch { onOffline(); } finally { setBusy(false); }
   };
 
+  const switchTo = (m: "login" | "code") => { setMode(m); setError(""); };
+
   return (
     <div className="ca">
       <main className="ca-main ca-gate ca-welcome">
         <p className="ca-logo">FitDomek</p>
         <h1 className="ca-h1">Twój trening z trenerką</h1>
-        <p className="ca-sub">Wklej link albo kod, który dostałaś od trenerki. Zrobisz to tylko raz.</p>
-        <form onSubmit={submit} className="ca-welcome-form">
-          <label className="ca-field">
-            <span>Link lub kod</span>
-            <input className="ca-input" value={value} onChange={(e) => { setValue(e.target.value); setError(""); }} autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="https://…/app?k=…" />
-          </label>
-          {error && <p className="ca-error" role="alert">{error}</p>}
-          <button className="ca-btn ca-btn-primary" disabled={!value.trim()}>Zaloguj się</button>
-        </form>
-        <button className="ca-btn ca-btn-quiet" onClick={demo} disabled={busy}>{busy ? "Ładuję…" : "Zobacz aplikację na przykładzie"}</button>
+        {mode === "login" ? (
+          <form onSubmit={login} className="ca-welcome-form">
+            <label className="ca-field">
+              <span>E-mail</span>
+              <input className="ca-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" autoCapitalize="off" required />
+            </label>
+            <label className="ca-field">
+              <span>Hasło</span>
+              <input className="ca-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+            </label>
+            {error && <p className="ca-error" role="alert">{error}</p>}
+            <button className="ca-btn ca-btn-primary" disabled={busy || !email || !password}>{busy ? "Loguję…" : "Zaloguj się"}</button>
+            <button type="button" className="ca-link" onClick={() => switchTo("code")}>Pierwszy raz? Mam link lub kod od trenerki</button>
+          </form>
+        ) : (
+          <form onSubmit={useCode} className="ca-welcome-form">
+            <p className="ca-sub">Wklej link albo kod, który dostałaś od trenerki. Potem ustawisz e-mail i hasło.</p>
+            <label className="ca-field">
+              <span>Link lub kod</span>
+              <input className="ca-input" value={code} onChange={(e) => { setCode(e.target.value); setError(""); }} autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="https://…/app?k=…" />
+            </label>
+            {error && <p className="ca-error" role="alert">{error}</p>}
+            <button className="ca-btn ca-btn-primary" disabled={!code.trim()}>Dalej</button>
+            <button type="button" className="ca-link" onClick={() => switchTo("login")}>Mam już e-mail i hasło</button>
+          </form>
+        )}
+        <button className="ca-btn ca-btn-quiet" onClick={demo} disabled={busy}>Zobacz aplikację na przykładzie</button>
       </main>
     </div>
+  );
+}
+
+// Shown on the Today screen until the client sets an e-mail and password.
+function AccountCard({ onDone }: { onDone: (email: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try { onDone((await api.setAccount(email, password)).email); }
+    catch (err) { setError(errorMessage(err)); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <section className="ca-card ca-account">
+      <h2 className="ca-h2">Ustaw e-mail i hasło</h2>
+      <p className="ca-sub">Zalogujesz się nimi na innym telefonie i w aplikacji FitDomek ze sklepu.</p>
+      {open ? (
+        <form onSubmit={save} className="ca-welcome-form">
+          <label className="ca-field">
+            <span>E-mail</span>
+            <input className="ca-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" autoCapitalize="off" required />
+          </label>
+          <label className="ca-field">
+            <span>Hasło (co najmniej 8 znaków)</span>
+            <input className="ca-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" minLength={8} required />
+          </label>
+          {error && <p className="ca-error" role="alert">{error}</p>}
+          <button className="ca-btn ca-btn-primary" disabled={busy}>{busy ? "Zapisuję…" : "Zapisz"}</button>
+        </form>
+      ) : (
+        <button className="ca-btn" onClick={() => setOpen(true)}>Ustaw logowanie</button>
+      )}
+    </section>
   );
 }
 

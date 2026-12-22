@@ -2,11 +2,12 @@ import { describe, it, expect, beforeEach } from "vitest";
 import Fastify from "fastify";
 import Database from "better-sqlite3";
 import { resetDb, migrateClientApp } from "../db";
+import { asAdmin } from "./helpers";
 import { coachRoutes } from "../routes/coach";
 import { meRoutes } from "../routes/me";
 
 function buildApp() {
-  const app = Fastify();
+  const app = asAdmin(Fastify());
   app.register(coachRoutes);
   app.register(meRoutes);
   return app;
@@ -23,7 +24,6 @@ beforeEach(() => {
   migrateClientApp(db);
   db.prepare("INSERT INTO clients (name, goals) VALUES ('Ola', 'Silne pośladki'), ('Kasia', '')").run();
   resetDb(db);
-  delete process.env.ADMIN_TOKEN;
 });
 
 const plan = {
@@ -62,8 +62,10 @@ describe("coach", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("is open while admin login is off, and serves the exercise library", async () => {
-    process.env.ADMIN_TOKEN = "secret";
+  it("needs a trainer login, and serves the exercise library", async () => {
+    const open = Fastify();
+    open.register(coachRoutes);
+    expect((await open.inject({ method: "GET", url: "/api/coach/clients" })).statusCode).toBe(401);
     const app = buildApp();
     expect((await app.inject({ method: "GET", url: "/api/coach/clients" })).statusCode).toBe(200);
     const lib = await app.inject({ method: "GET", url: "/api/exercises" });

@@ -44,6 +44,9 @@ export interface PlanDay {
 
 export interface Me {
   name: string;
+  email: string | null;
+  has_login: boolean;
+  is_demo: boolean;
   goals: string;
   targets: { water_ml: number; kcal: number; protein: number };
   plan: PlanDay[];
@@ -150,6 +153,13 @@ export async function demoLogin(): Promise<string> {
   return r.data.token;
 }
 
+// E-mail and password login, set up by the client after she first opens her link.
+export async function clientLogin(email: string, password: string): Promise<string> {
+  const r = await axios.post<{ token: string }>(`${API_BASE}/api/client-auth/login`, { email, password });
+  localStorage.setItem(TOKEN_KEY, r.data.token);
+  return r.data.token;
+}
+
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
@@ -174,6 +184,7 @@ export const api = {
   addMeal: (body: Omit<Meal, "id"> & { date: string }) => http.post<{ id: number }>("/api/me/meals", body),
   removeMeal: (id: number) => http.delete(`/api/me/meals/${id}`),
   setWeight: (date: string, kg: number) => http.put("/api/me/weight", { date, kg }),
+  setAccount: (email: string, password: string) => http.post<{ email: string }>("/api/me/account", { email, password }).then((r) => r.data),
 };
 
 export function errorMessage(err: unknown, fallback = "Coś poszło nie tak. Spróbuj ponownie."): string {

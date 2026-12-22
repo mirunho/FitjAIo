@@ -1,8 +1,10 @@
 import axios from "axios";
+import { watch401 } from "./admin";
 
 // In dev Vite proxies /sessions /clients /ai /health → localhost:8000
 // In prod the backend serves this file from the same origin
 const api = axios.create({ baseURL: "" });
+watch401(api);
 
 export interface GroupSession {
   id: number;

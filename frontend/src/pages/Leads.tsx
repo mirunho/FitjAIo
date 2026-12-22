@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import { adminHeaders, setAdminToken } from "../admin";
 
 interface Lead {
   id: number;
@@ -43,55 +42,29 @@ function source(l: Lead): string {
 export default function Leads() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
-  const [needToken, setNeedToken] = useState(false);
-  const [tokenInput, setTokenInput] = useState("");
   const [filter, setFilter] = useState<Lead["status"] | "all">("all");
 
 
   const load = useCallback(() => {
     axios
-      .get<Lead[]>("/api/leads", { headers: adminHeaders() })
-      .then((res) => {
-        setLeads(res.data);
-        setNeedToken(false);
-      })
-      .catch((err) => {
-        if (axios.isAxiosError(err) && err.response?.status === 401) setNeedToken(true);
-      })
+      .get<Lead[]>("/api/leads")
+      .then((res) => setLeads(res.data))
+      .catch(() => { /* a 401 brings back the login screen */ })
       .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
   const setStatus = async (id: number, status: Lead["status"]) => {
-    await axios.patch(`/api/leads/${id}`, { status }, { headers: adminHeaders() });
+    await axios.patch(`/api/leads/${id}`, { status });
     setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, status } : l)));
   };
 
   const remove = async (l: Lead) => {
     if (!confirm(`Usunąć zgłoszenie: ${l.name}?`)) return;
-    await axios.delete(`/api/leads/${l.id}`, { headers: adminHeaders() });
+    await axios.delete(`/api/leads/${l.id}`);
     setLeads((ls) => ls.filter((x) => x.id !== l.id));
   };
-
-  if (needToken) {
-    return (
-      <div className="page">
-        <div className="page-header"><h2>Zgłoszenia</h2></div>
-        <form
-          className="card"
-          style={{ maxWidth: 380 }}
-          onSubmit={(e) => { e.preventDefault(); setAdminToken(tokenInput); load(); }}
-        >
-          <div className="form-row">
-            <label>Hasło panelu (ADMIN_TOKEN)</label>
-            <input type="password" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} autoFocus />
-          </div>
-          <button className="btn-primary">Zaloguj</button>
-        </form>
-      </div>
-    );
-  }
 
   const shown = filter === "all" ? leads : leads.filter((l) => l.status === filter);
   const newCount = leads.filter((l) => l.status === "new").length;

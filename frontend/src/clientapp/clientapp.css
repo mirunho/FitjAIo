@@ -369,3 +369,6 @@ textarea.ca-input { resize: vertical; }
 .ca-welcome-form .ca-btn { width: 100%; }
 .ca-welcome > .ca-btn-quiet { width: 100%; max-width: 380px; }
 .ca-logout { display: block; margin: 24px auto 0; }
+.ca-account { display: grid; gap: 10px; }
+.ca-account .ca-welcome-form { margin-top: 4px; max-width: none; }
+.ca-welcome-form .ca-link { justify-self: center; }

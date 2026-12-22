@@ -58,3 +58,12 @@ export function findRecords(
     .filter(([name, w]) => w > 0 && previous[name] !== undefined && w > previous[name])
     .map(([name, weight]) => ({ name, weight, before: previous[name] }));
 }
+
+// Polish plural: 1 ćwiczenie, 2–4 ćwiczenia, 5+ ćwiczeń (also 12–14).
+export function plural(n: number, one: string, few: string, many: string): string {
+  if (n === 1) return `${n} ${one}`;
+  const t = n % 10, h = n % 100;
+  return `${n} ${t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many}`;
+}
+export const exercisesCount = (n: number) => plural(n, "ćwiczenie", "ćwiczenia", "ćwiczeń");
+export const setsCount = (n: number) => plural(n, "seria", "serie", "serii");

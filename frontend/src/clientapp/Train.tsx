@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, errorMessage, MUSCLE_LABELS, type LoggedSet, type Me, type Muscle, type PlanDay } from "./api";
 import { fmtDuration, today } from "./dates";
 import BodyMap from "./BodyMap";
-import { bestSide, dayMuscles, findRecords, formatSets, topMuscles } from "./muscles";
+import { bestSide, dayMuscles, exercisesCount, findRecords, formatSets, topMuscles } from "./muscles";
 import { buildActive, FEELINGS, loadActive, storeActive, type Active, type SetState } from "./workout";
 import { Confetti } from "./ui";
 import { CalendarDays, Check, ChevronDown, MessageSquare, Trophy, X } from "lucide-react";
@@ -68,7 +68,7 @@ export default function Train({ me, onSaved }: { me: Me; onSaved: () => void }) 
               <div className="ca-day-text">
                 <span className="ca-day-tag">Dzień {String.fromCharCode(65 + i)}</span>
                 <h2>{d.name}</h2>
-                <p>{d.focus || `${d.exercises.length} ćwiczeń`}</p>
+                <p>{d.focus || exercisesCount(d.exercises.length)}</p>
                 <p className="ca-meta">{topMuscles(dayMuscles(d), 3).map((m) => MUSCLE_LABELS[m]).join(", ")}</p>
               </div>
               <ChevronDown className="ca-chev" size={20} aria-hidden="true" />

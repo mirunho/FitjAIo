@@ -1,5 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { getDb } from "../db";
+import { DEMO_NOTE } from "../demo";
+import { hashPassword, normalEmail, passwordProblem } from "../passwords";
 import { isMuscle } from "../exercises";
 import { addDays, computeStats, DATE_RE, getPlan, type ClientRow } from "../clientData";
 
@@ -55,12 +57,34 @@ export async function meRoutes(app: FastifyInstance) {
 
   app.get("/api/me", async (req) => {
     const c = req.client!;
+    const acc = getDb().prepare("SELECT email, password_hash IS NOT NULL AS has_login, notes = ? AS is_demo FROM clients WHERE id=?")
+      .get(DEMO_NOTE, c.id) as { email: string | null; has_login: number; is_demo: number };
     return {
+      email: acc.email,
+      has_login: !!acc.has_login,
+      is_demo: !!acc.is_demo,
       name: c.name,
       goals: c.goals,
       targets: { water_ml: c.water_goal_ml, kcal: c.kcal_goal, protein: c.protein_goal },
       plan: getPlan(c.id),
     };
+  });
+
+  // The client sets (or changes) the e-mail and password she logs in with.
+  app.post("/api/me/account", async (req, reply) => {
+    const c = req.client!;
+    const db = getDb();
+    const demo = db.prepare("SELECT 1 FROM clients WHERE id=? AND notes=?").get(c.id, DEMO_NOTE);
+    if (demo) return reply.status(403).send({ error: "Na koncie demo nie ustawisz logowania." });
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    const email = normalEmail(b.email);
+    if (!email) return reply.status(400).send({ error: "Podaj prawidłowy e-mail." });
+    const problem = passwordProblem(b.password);
+    if (problem) return reply.status(400).send({ error: problem });
+    const taken = db.prepare("SELECT 1 FROM clients WHERE email=? AND id<>?").get(email, c.id);
+    if (taken) return reply.status(409).send({ error: "Ten e-mail jest już używany przez inne konto." });
+    db.prepare("UPDATE clients SET email=?, password_hash=? WHERE id=?").run(email, hashPassword(b.password as string), c.id);
+    return { ok: true, email };
   });
 
   app.get<{ Querystring: { date?: string } }>("/api/me/day", async (req, reply) => {

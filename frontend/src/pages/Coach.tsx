@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { adminHeaders, setAdminToken } from "../admin";
+import { watch401 } from "../admin";
 import { FEELINGS } from "../clientapp/workout";
 import BodyMap from "../clientapp/BodyMap";
 import { MUSCLE_LABELS, type Muscle, type PlanDay, type PlanExercise, type Stats } from "../clientapp/api";
@@ -15,10 +15,7 @@ interface ClientDetail {
 }
 
 const http = axios.create();
-http.interceptors.request.use((cfg) => {
-  for (const [k, v] of Object.entries(adminHeaders())) cfg.headers.set(k, v);
-  return cfg;
-});
+watch401(http);
 
 const ALL_MUSCLES = Object.keys(MUSCLE_LABELS) as Muscle[];
 const emptyExercise = (): PlanExercise => ({ name: "", primary: [], secondary: [], sets: 3, reps: "10", weight: "", rest_sec: 60, notes: "" });
@@ -27,15 +24,12 @@ export default function Coach() {
   const [clients, setClients] = useState<ClientListItem[]>([]);
   const [lib, setLib] = useState<LibExercise[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [needToken, setNeedToken] = useState(false);
-  const [tokenInput, setTokenInput] = useState("");
   const [newName, setNewName] = useState("");
   const [error, setError] = useState("");
-  const [triedToken, setTriedToken] = useState(false);
 
   const showError = (err: unknown) => {
     if (axios.isAxiosError(err)) {
-      if (err.response?.status === 401) { setNeedToken(true); return; }
+      if (err.response?.status === 401) return; // the login screen takes over
       const msg = (err.response?.data as { error?: string } | undefined)?.error;
       setError(msg || (err.response ? `Błąd serwera (${err.response.status}).` : "Brak połączenia z serwerem."));
     } else {
@@ -45,7 +39,7 @@ export default function Coach() {
 
   const loadClients = useCallback(() => {
     http.get<ClientListItem[]>("/api/coach/clients")
-      .then((r) => { setClients(r.data); setNeedToken(false); setError(""); })
+      .then((r) => { setClients(r.data); setError(""); })
       .catch(showError);
   }, []);
 
@@ -79,19 +73,6 @@ export default function Coach() {
       setDemoBusy(false);
     }
   };
-
-  if (needToken) {
-    return (
-      <div className="page">
-        <div className="page-header"><h2>Plany online</h2></div>
-        <form className="card" style={{ maxWidth: 380 }} onSubmit={(e) => { e.preventDefault(); setAdminToken(tokenInput); setTriedToken(true); loadClients(); }}>
-          {triedToken && <p className="co-error">Nieprawidłowe hasło — wpisz wartość ADMIN_TOKEN z Railway.</p>}
-          <div className="form-row"><label>Hasło panelu (ADMIN_TOKEN)</label><input type="password" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} autoFocus /></div>
-          <button className="btn-primary">Zaloguj</button>
-        </form>
-      </div>
-    );
-  }
 
   return (
     <div className="page co">
@@ -363,7 +344,7 @@ function AccessCard({ client, setClient, onChanged }: { client: ClientDetail; se
       <h4>Dostęp do aplikacji</h4>
       {client.access_token ? (
         <>
-          <p className="co-muted">Wyślij klientce ten link (SMS / WhatsApp). Otwiera jej aplikację bez hasła.</p>
+          <p className="co-muted">Wyślij klientce ten link (SMS / WhatsApp). Po otwarciu ustawi w aplikacji e-mail i hasło i będzie się nimi logować, także w aplikacji ze sklepu. Nowy link wyloguje ją ze starych urządzeń.</p>
           <div className="co-link"><code>{link}</code></div>
           <div className="co-actions">
             <button className="btn-primary" onClick={copy}>{copied ? "Skopiowano ✓" : "Kopiuj link"}</button>

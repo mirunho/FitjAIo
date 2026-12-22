@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
-import { adminHeaders, setAdminToken, type SiteSettings } from "../admin";
+import type { SiteSettings } from "../admin";
 
 const EMPTY: SiteSettings = {
   prices: { plan: "", online: "", personal: "", group: "" },
@@ -22,8 +22,6 @@ export default function SiteSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [needToken, setNeedToken] = useState(false);
-  const [tokenInput, setTokenInput] = useState("");
 
   useEffect(() => {
     axios
@@ -38,17 +36,12 @@ export default function SiteSettingsPage() {
     setSaving(true);
     setMsg(null);
     try {
-      const res = await axios.put<SiteSettings>("/api/site", form, { headers: adminHeaders() });
+      const res = await axios.put<SiteSettings>("/api/site", form);
       setForm(res.data);
-      setNeedToken(false);
       setMsg({ ok: true, text: "Zapisano — zmiany są już widoczne na stronie." });
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 401) {
-        setNeedToken(true);
-      } else {
-        const text = axios.isAxiosError(err) ? err.response?.data?.error : null;
-        setMsg({ ok: false, text: text || "Nie udało się zapisać." });
-      }
+      const text = axios.isAxiosError(err) ? err.response?.data?.error : null;
+      setMsg({ ok: false, text: text || "Nie udało się zapisać." });
     } finally {
       setSaving(false);
     }
@@ -107,21 +100,6 @@ export default function SiteSettingsPage() {
           </div>
         </div>
 
-        {needToken && (
-          <div className="card" style={{ marginBottom: 16 }}>
-            <div className="form-row">
-              <label>Hasło panelu (ADMIN_TOKEN)</label>
-              <input type="password" value={tokenInput} autoFocus onChange={(e) => setTokenInput(e.target.value)} />
-            </div>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => { setAdminToken(tokenInput); save(); }}
-            >
-              Zaloguj i zapisz
-            </button>
-          </div>
-        )}
 
         {msg && (
           <p role="status" style={{ marginBottom: 12, color: msg.ok ? "var(--green)" : "var(--danger)" }}>{msg.text}</p>

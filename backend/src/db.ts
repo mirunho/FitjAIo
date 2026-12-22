@@ -138,7 +138,27 @@ const CLIENT_COLUMNS: [string, string][] = [
   ["water_goal_ml", "INTEGER DEFAULT 2000"],
   ["kcal_goal", "INTEGER DEFAULT 0"],
   ["protein_goal", "INTEGER DEFAULT 0"],
+  ["email", "TEXT"],
+  ["password_hash", "TEXT"],
 ];
+
+// Trainer accounts and their panel sessions (see auth.ts).
+export const AUTH_SQL = `
+    CREATE TABLE IF NOT EXISTS admins (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL DEFAULT 'Trenerka',
+      password_hash TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      token_hash TEXT PRIMARY KEY,
+      admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+      created_at TEXT DEFAULT (datetime('now')),
+      expires_at TEXT NOT NULL
+    );
+`;
 
 export function migrateClientApp(db: Database.Database) {
   const cols = (db.prepare("PRAGMA table_info(clients)").all() as { name: string }[]).map((c) => c.name);
@@ -146,6 +166,7 @@ export function migrateClientApp(db: Database.Database) {
     if (!cols.includes(name)) db.exec(`ALTER TABLE clients ADD COLUMN ${name} ${type}`);
   }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_token ON clients(access_token)");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_email ON clients(email)");
   db.exec(CLIENT_APP_SQL);
 }
 
@@ -210,6 +231,7 @@ function migrate(db: Database.Database) {
   db.exec(LEADS_SQL);
   db.exec(SITE_SETTINGS_SQL);
   migrateClientApp(db);
+  db.exec(AUTH_SQL);
 
   // Seed historical data once — tracked via _meta so it never runs twice
   const seeded = db.prepare("SELECT value FROM _meta WHERE key='seeded'").get();

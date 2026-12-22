@@ -5,12 +5,17 @@ import WomenRegistration from "./pages/WomenRegistration";
 import Leads from "./pages/Leads";
 import SiteSettingsPage from "./pages/SiteSettingsPage";
 import Coach from "./pages/Coach";
+import AuthGate from "./pages/AuthGate";
 import "@fontsource-variable/manrope";
 import "./App.css";
 
 type Tab = "group" | "personal" | "registration" | "leads" | "site" | "coach";
 
 export default function App() {
+  return <AuthGate>{(admin, logout) => <Panel name={admin.name} onLogout={logout} />}</AuthGate>;
+}
+
+function Panel({ name, onLogout }: { name: string; onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("group");
 
   return (
@@ -59,6 +64,10 @@ export default function App() {
               Strona
             </button>
           </nav>
+          <div className="header-user">
+            <span>{name}</span>
+            <button className="btn-ghost" onClick={onLogout}>Wyloguj</button>
+          </div>
         </div>
       </header>
       <main className="main">

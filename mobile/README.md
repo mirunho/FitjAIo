@@ -4,8 +4,9 @@ To jest aplikacja klientki z `frontend/src/clientapp`, opakowana w Capacitor.
 Dane bierze z serwera na Railway, a jego adres jest w `frontend/.env.mobile` (`VITE_API_BASE`).
 Gdy strona przejdzie na własną domenę, zmień ten adres i zbuduj aplikację od nowa.
 
-Przy pierwszym uruchomieniu klientka wkleja swój link z panelu (Plany online → link klientki)
-albo sam kod z końcówki `?k=`. Może też obejrzeć aplikację na danych demo.
+Klientka loguje się e-mailem i hasłem, które ustawia w aplikacji po pierwszym otwarciu swojego
+linku z panelu (Plany online → link klientki). Zamiast tego może też wkleić sam link albo kod
+z końcówki `?k=`, albo obejrzeć aplikację na danych demo.
 
 ## Czego potrzebujesz
 
