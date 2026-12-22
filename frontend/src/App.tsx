@@ -2,9 +2,10 @@ import { useState } from "react";
 import GroupSessions from "./pages/GroupSessions";
 import PersonalTraining from "./pages/PersonalTraining";
 import WomenRegistration from "./pages/WomenRegistration";
+import Leads from "./pages/Leads";
 import "./App.css";
 
-type Tab = "group" | "personal" | "registration";
+type Tab = "group" | "personal" | "registration" | "leads";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("group");
@@ -14,8 +15,8 @@ export default function App() {
       <header className="header">
         <div className="header-inner">
           <div className="logo-wrap">
-            <h1 className="logo">FitjAIo</h1>
-            <span className="logo-sub">klub sportowy dla kobiet</span>
+            <h1 className="logo">FitDomek</h1>
+            <span className="logo-sub">panel studia</span>
           </div>
           <nav className="nav">
             <button
@@ -36,6 +37,12 @@ export default function App() {
             >
               Zapisy
             </button>
+            <button
+              className={`nav-btn${tab === "leads" ? " active" : ""}`}
+              onClick={() => setTab("leads")}
+            >
+              Zgłoszenia
+            </button>
           </nav>
         </div>
       </header>
@@ -43,6 +50,7 @@ export default function App() {
         {tab === "group" && <GroupSessions />}
         {tab === "personal" && <PersonalTraining />}
         {tab === "registration" && <WomenRegistration />}
+        {tab === "leads" && <Leads />}
       </main>
     </div>
   );

@@ -24,6 +24,27 @@ export function resetDb(db: Database.Database) {
   _db = db;
 }
 
+export const LEADS_SQL = `
+    CREATE TABLE IF NOT EXISTS leads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      phone TEXT DEFAULT '',
+      email TEXT DEFAULT '',
+      service TEXT NOT NULL,
+      goal TEXT DEFAULT '',
+      message TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'new',
+      utm_source TEXT DEFAULT '',
+      utm_medium TEXT DEFAULT '',
+      utm_campaign TEXT DEFAULT '',
+      utm_content TEXT DEFAULT '',
+      utm_term TEXT DEFAULT '',
+      click_id TEXT DEFAULT '',
+      landing_path TEXT DEFAULT '',
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+`;
+
 function migrate(db: Database.Database) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS group_sessions (
@@ -80,7 +101,9 @@ function migrate(db: Database.Database) {
       position INTEGER NOT NULL DEFAULT 0,
       created_at TEXT DEFAULT (datetime('now'))
     );
+
   `);
+  db.exec(LEADS_SQL);
 
   // Seed historical data once — tracked via _meta so it never runs twice
   const seeded = db.prepare("SELECT value FROM _meta WHERE key='seeded'").get();

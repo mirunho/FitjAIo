@@ -1,10 +1,23 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
+import Landing from './landing/Landing'
+
+// Panel (dawna aplikacja FitjAIo) ładowany osobno, żeby landing był lekki
+// i żeby style panelu nie wpływały na stronę główną.
+// eslint-disable-next-line react-refresh/only-export-components
+const Panel = lazy(() => import('./App.tsx'))
+
+const isPanel = window.location.pathname.startsWith('/panel')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {isPanel ? (
+      <Suspense fallback={null}>
+        <Panel />
+      </Suspense>
+    ) : (
+      <Landing />
+    )}
   </StrictMode>,
 )

@@ -9,6 +9,7 @@ import { clientRoutes } from "./routes/clients";
 import { aiRoutes } from "./routes/ai";
 import { registrationRoutes } from "./routes/registrations";
 import { cancelledClassesRoutes } from "./routes/cancelled-classes";
+import { leadRoutes } from "./routes/leads";
 import { getDb } from "./db";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,7 @@ const isProd = process.env.NODE_ENV === "production";
 // Initialise DB + run migrations + seed history (all in getDb on first call)
 getDb();
 
-const app = Fastify({ logger: isProd ? false : true, routerOptions: { ignoreTrailingSlash: true } });
+const app = Fastify({ logger: isProd ? false : true, trustProxy: true, routerOptions: { ignoreTrailingSlash: true } });
 
 // CORS only needed in dev (in prod, frontend is served from same origin)
 if (!isProd) {
@@ -31,6 +32,7 @@ await app.register(clientRoutes);
 await app.register(aiRoutes);
 await app.register(registrationRoutes);
 await app.register(cancelledClassesRoutes);
+await app.register(leadRoutes);
 
 app.get("/health", async () => ({ status: "ok" }));
 
