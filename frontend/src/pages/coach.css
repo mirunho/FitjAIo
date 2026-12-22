@@ -97,3 +97,7 @@
   .co-ex-tags { grid-column: span 2; }
   .co-ex-edit { display: none; }
 }
+
+.co-demo { width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 10px; border: 1px dashed rgba(255, 77, 141, .5); background: rgba(255, 77, 141, .08); color: #ffb3cc; font: inherit; font-size: 13px; cursor: pointer; }
+.co-demo:hover:not(:disabled) { background: rgba(255, 77, 141, .16); }
+.co-demo:disabled { opacity: .6; cursor: default; }

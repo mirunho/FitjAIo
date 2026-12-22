@@ -184,3 +184,19 @@ describe("manifest", () => {
     expect(bad.start_url).toBe("/app");
   });
 });
+
+describe("demo client", () => {
+  it("creates a client with plan, history and a working app link", async () => {
+    process.env.ADMIN_TOKEN = "secret";
+    const app = buildApp();
+    expect((await app.inject({ method: "POST", url: "/api/coach/demo" })).statusCode).toBe(401);
+    const { id, token } = (await app.inject({ method: "POST", url: "/api/coach/demo", headers: { "x-admin-token": "secret" } })).json();
+    expect(id).toBeGreaterThan(0);
+    const me = (await app.inject({ method: "GET", url: "/api/me", headers: { "x-client-token": token } })).json();
+    expect(me.plan).toHaveLength(3);
+    const stats = (await app.inject({ method: "GET", url: `/api/me/stats?days=14&to=${new Date().toISOString().slice(0, 10)}`, headers: { "x-client-token": token } })).json();
+    expect(stats.workouts.length).toBe(7);
+    expect(Object.keys(stats.muscles).length).toBeGreaterThan(8);
+    expect(stats.weight.length).toBeGreaterThan(3);
+  });
+});

@@ -49,6 +49,18 @@ export default function Coach() {
     setSelected(r.data.id);
   };
 
+  const [demoBusy, setDemoBusy] = useState(false);
+  const addDemo = async () => {
+    setDemoBusy(true);
+    try {
+      const r = await http.post<{ id: number }>("/api/coach/demo", {});
+      loadClients();
+      setSelected(r.data.id);
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
   if (needToken) {
     return (
       <div className="page">
@@ -84,6 +96,9 @@ export default function Coach() {
             <input placeholder="Nowa klientka — imię i nazwisko" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addClient()} />
             <button className="btn-primary" onClick={addClient} disabled={!newName.trim()}>Dodaj</button>
           </div>
+          <button className="co-demo" onClick={addDemo} disabled={demoBusy} title="Tworzy przykładową klientkę z planem i historią z 2 tygodni">
+            {demoBusy ? "Tworzę…" : "✨ Dodaj klientkę demo"}
+          </button>
         </aside>
         <section className="co-main">
           {selected ? (
