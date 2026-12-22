@@ -1,10 +1,12 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import axios from "axios";
 import { SITE, OFFERS, SCHEDULE, ONLINE_STEPS, BENEFITS, FAQ, type ServiceId } from "./site";
 import { captureAttribution, getAttribution, trackLead } from "./tracking";
 import { useSiteSettings, type LiveSite } from "./useSiteSettings";
 import { Check, Star } from "lucide-react";
 import "@fontsource-variable/manrope";
+import "@fontsource-variable/bricolage-grotesque";
+import LiveWeek from "./LiveWeek";
 import "./landing.css";
 
 const SERVICE_LABEL: Record<ServiceId, string> = {
@@ -80,10 +82,10 @@ function Hero() {
     <section className="lp-hero" id="top">
       <div className="lp-wrap lp-hero-grid">
         <div className="lp-hero-copy">
-          <h1>Trenuj z trenerką. W studiu albo online, z planem w telefonie.</h1>
+          <h1>Trenerka w&nbsp;Twoim telefonie. I&nbsp;w&nbsp;studiu.</h1>
           <p className="lp-hero-lead">
-            Studio treningowe dla kobiet w Rębiechowie: treningi personalne, małe grupy
-            i prowadzenie online w aplikacji FitDomek.
+            Prowadzenie online w aplikacji FitDomek, treningi personalne i małe grupy
+            w Rębiechowie. Tylko dla kobiet.
           </p>
           <div className="lp-hero-ctas">
             <button className="lp-btn" onClick={() => scrollToForm("online")}>Zacznij trenować online</button>
@@ -94,37 +96,68 @@ function Hero() {
             <strong>{SITE.googleRating}</strong> w opiniach Google
           </a>
         </div>
-        <div className="lp-hero-visual">
-          <Phone src="/landing/app-today.jpg" alt="Ekran „Dziś” w aplikacji FitDomek: trening na dziś, woda, kalorie i mapa mięśni" className="lp-phone-main" eager />
-          <Phone src="/landing/app-progress.jpg" alt="Ekran postępów: mapa trenowanych mięśni" className="lp-phone-back" eager />
-        </div>
+        <LiveWeek />
       </div>
     </section>
   );
 }
 
+const CHAPTERS = [
+  { img: "/landing/app-today.jpg", title: "Plan na dziś", text: "Plan treningowy dopasowany do celu, sprzętu i grafiku. Otwierasz aplikację i wiesz, co robisz.", alt: "Ekran „Dziś” w aplikacji FitDomek" },
+  { img: "/landing/app-workout.jpg", title: "Każda seria pod kontrolą", text: "Ćwiczenia, serie, ciężary i timer przerw. Odhaczasz serie, a ja widzę Twój trening.", alt: "Trening w aplikacji: serie, ciężary i timer przerwy" },
+  { img: "/landing/app-food.jpg", title: "Dieta i woda", text: "Wpisujesz posiłki i wodę w kilka sekund. Białko i kalorie liczą się same.", alt: "Dziennik wody i posiłków w aplikacji" },
+  { img: "/landing/app-progress.jpg", title: "Widzisz, co trenujesz", text: "Mapa mięśni pokazuje, co już wytrenowałaś w tym tygodniu i miesiącu.", alt: "Mapa trenowanych mięśni w aplikacji" },
+];
+
 function Online({ live }: { live: LiveSite }) {
   const online = OFFERS.find((o) => o.id === "online")!;
+  const [active, setActive] = useState(0);
+  const refs = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.i))),
+      { rootMargin: "-45% 0px -45% 0px" }
+    );
+    refs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <section className="lp-section lp-online" id="online">
       <div className="lp-wrap">
-        <div className="lp-online-grid">
-          <div>
-            <h2>Prowadzenie online. Trenerka i plan zawsze przy Tobie.</h2>
-            <p className="lp-section-lead">{online.lead}</p>
-            <ul className="lp-checks">
-              {online.points.map((p) => <li key={p}><Check size={18} aria-hidden="true" />{p}</li>)}
-            </ul>
-            <div className="lp-offer-foot">
-              <p className="lp-price">{live.prices.online ?? "Cena po krótkiej konsultacji"}</p>
-              <button className="lp-btn" onClick={() => scrollToForm("online")}>{online.cta}</button>
+        <div className="lp-online-head">
+          <h2>Prowadzenie online</h2>
+          <p className="lp-section-lead">{online.lead}</p>
+        </div>
+
+        <div className="lp-story">
+          <div className="lp-story-phone" aria-hidden="true">
+            <div className="lp-phone-frame">
+              {CHAPTERS.map((c, i) => (
+                <img key={c.img} src={c.img} alt="" width={390} height={844} className={i === active ? "is-on" : ""} />
+              ))}
             </div>
           </div>
-          <figure className="lp-app-pair">
-            <Phone src="/landing/app-workout.jpg" alt="Trening w aplikacji: serie, ciężary i timer przerwy" />
-            <Phone src="/landing/app-food.jpg" alt="Dziennik wody i posiłków w aplikacji" />
-            <figcaption>Aplikacja FitDomek, przykładowe dane</figcaption>
-          </figure>
+          <div className="lp-story-steps">
+            {CHAPTERS.map((c, i) => (
+              <article key={c.title} ref={(el) => { refs.current[i] = el; }} data-i={i} className={`lp-chapter${i === active ? " is-on" : ""}`}>
+                <h3>{c.title}</h3>
+                <p>{c.text}</p>
+                <Phone src={c.img} alt={c.alt} className="lp-chapter-phone" />
+              </article>
+            ))}
+            <article className="lp-chapter lp-chapter-last">
+              <h3>I trenerka na bieżąco</h3>
+              <ul className="lp-checks">
+                {online.points.slice(3).map((p) => <li key={p}><Check size={18} aria-hidden="true" />{p}</li>)}
+              </ul>
+              <div className="lp-offer-foot">
+                <p className="lp-price">{live.prices.online ?? "Cena po krótkiej konsultacji"}</p>
+                <button className="lp-btn" onClick={() => scrollToForm("online")}>{online.cta}</button>
+              </div>
+            </article>
+          </div>
         </div>
 
         <h3 className="lp-steps-title">Jak zaczynamy</h3>
