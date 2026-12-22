@@ -1,5 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Dane studia FitDomek — wszystko, co widać na landing page, edytuj TUTAJ.
+// Dane studia FitDomek — domyślne treści landing page.
+// Ceny, e-mail, godziny i linki social media edytujesz w panelu: /panel → „Strona”
+// (wartości z panelu nadpisują te poniżej).
 // Pola z `null` są jeszcze do uzupełnienia (np. ceny) — strona pokazuje wtedy
 // neutralny tekst zamiast zmyślonej wartości.
 // ─────────────────────────────────────────────────────────────────────────────

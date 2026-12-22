@@ -10,6 +10,7 @@ import { aiRoutes } from "./routes/ai";
 import { registrationRoutes } from "./routes/registrations";
 import { cancelledClassesRoutes } from "./routes/cancelled-classes";
 import { leadRoutes } from "./routes/leads";
+import { siteRoutes } from "./routes/site";
 import { getDb } from "./db";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,7 @@ await app.register(aiRoutes);
 await app.register(registrationRoutes);
 await app.register(cancelledClassesRoutes);
 await app.register(leadRoutes);
+await app.register(siteRoutes);
 
 app.get("/health", async () => ({ status: "ok" }));
 

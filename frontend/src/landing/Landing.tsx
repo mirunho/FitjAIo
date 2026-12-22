@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { SITE, OFFERS, SCHEDULE, ONLINE_STEPS, BENEFITS, FAQ, type ServiceId } from "./site";
 import { captureAttribution, getAttribution, trackLead } from "./tracking";
+import { useSiteSettings, type LiveSite } from "./useSiteSettings";
 import "./landing.css";
 
 const SERVICE_LABEL: Record<ServiceId, string> = {
@@ -18,6 +19,8 @@ function scrollToForm(service?: ServiceId) {
 }
 
 export default function Landing() {
+  const live = useSiteSettings();
+
   useEffect(() => {
     captureAttribution();
     document.title = `${SITE.name} — trening personalny, zajęcia dla kobiet i prowadzenie online | Rębiechowo`;
@@ -28,15 +31,15 @@ export default function Landing() {
       <Header />
       <main>
         <Hero />
-        <Offers />
+        <Offers live={live} />
         <Online />
         <Benefits />
         <Schedule />
         <Faq />
         <LeadForm />
-        <Contact />
+        <Contact live={live} />
       </main>
-      <Footer />
+      <Footer live={live} />
       <MobileBar />
     </div>
   );
@@ -107,7 +110,7 @@ function Hero() {
   );
 }
 
-function Offers() {
+function Offers({ live }: { live: LiveSite }) {
   return (
     <section className="lp-section" id="oferta">
       <div className="lp-wrap">
@@ -122,7 +125,7 @@ function Offers() {
               <ul>
                 {o.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
-              <p className="lp-price">{o.price ?? "Cena po krótkiej konsultacji"}</p>
+              <p className="lp-price">{live.prices[o.id] ?? "Cena po krótkiej konsultacji"}</p>
               <button className={`lp-btn${o.featured ? "" : " lp-btn-ghost"}`} onClick={() => scrollToForm(o.id)}>
                 {o.cta}
               </button>
@@ -354,7 +357,7 @@ function LeadForm() {
   );
 }
 
-function Contact() {
+function Contact({ live }: { live: LiveSite }) {
   return (
     <section className="lp-section lp-contact" id="kontakt">
       <div className="lp-wrap lp-contact-grid">
@@ -363,8 +366,8 @@ function Contact() {
           <h2>Studio {SITE.name}</h2>
           <p className="lp-contact-line">{SITE.address}</p>
           <p className="lp-contact-line"><a href={SITE.phoneHref}>{SITE.phone}</a></p>
-          {SITE.email && <p className="lp-contact-line"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>}
-          {SITE.hours && <p className="lp-contact-line">{SITE.hours}</p>}
+          {live.email && <p className="lp-contact-line"><a href={`mailto:${live.email}`}>{live.email}</a></p>}
+          {live.hours && <p className="lp-contact-line lp-contact-hours">{live.hours}</p>}
           <div className="lp-hero-ctas">
             <a className="lp-btn" href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">Wyznacz trasę</a>
             <a className="lp-btn lp-btn-ghost" href={SITE.phoneHref}>Zadzwoń</a>
@@ -379,14 +382,14 @@ function Contact() {
   );
 }
 
-function Footer() {
+function Footer({ live }: { live: LiveSite }) {
   return (
     <footer className="lp-footer">
       <div className="lp-wrap lp-footer-inner">
         <span>© {new Date().getFullYear()} {SITE.name} · {SITE.address}</span>
         <span className="lp-footer-links">
-          {SITE.instagram && <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
-          {SITE.facebook && <a href={SITE.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}
+          {live.instagram && <a href={live.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+          {live.facebook && <a href={live.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}
         </span>
       </div>
     </footer>

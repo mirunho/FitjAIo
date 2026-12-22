@@ -222,3 +222,5 @@
   .lp { scroll-behavior: auto; }
   .lp-btn { transition: none; }
 }
+.lp-contact-hours { font-weight: 400 !important; color: var(--lp-ink2); font-size: 17px !important; }
+.lp-offer > p.lp-price { color: var(--lp-ink); font-size: 20px; }

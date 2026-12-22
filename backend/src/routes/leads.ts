@@ -1,5 +1,6 @@
-import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import { FastifyInstance } from "fastify";
 import { getDb } from "../db";
+import { requireAdmin } from "../auth";
 
 export const LEAD_SERVICES = ["online", "personal", "group"] as const;
 export const LEAD_STATUSES = ["new", "contacted", "client", "rejected"] as const;
@@ -25,15 +26,6 @@ function rateLimited(ip: string): boolean {
 
 function str(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
-}
-
-// Lead data is personal data: when ADMIN_TOKEN is set, reading/updating leads requires it.
-function requireAdmin(req: FastifyRequest, reply: FastifyReply): boolean {
-  const token = process.env.ADMIN_TOKEN;
-  if (!token) return true;
-  if (req.headers["x-admin-token"] === token) return true;
-  reply.status(401).send({ error: "unauthorized" });
-  return false;
 }
 
 export async function leadRoutes(app: FastifyInstance) {

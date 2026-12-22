@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import { adminHeaders, setAdminToken } from "../admin";
 
 interface Lead {
   id: number;
@@ -31,8 +32,6 @@ const STATUS: Record<Lead["status"], string> = {
   rejected: "Odrzucone",
 };
 
-const TOKEN_KEY = "fitdomek_admin_token";
-
 function source(l: Lead): string {
   const parts = [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean);
   if (parts.length) return parts.join(" / ");
@@ -47,14 +46,10 @@ export default function Leads() {
   const [tokenInput, setTokenInput] = useState("");
   const [filter, setFilter] = useState<Lead["status"] | "all">("all");
 
-  const headers = () => {
-    const t = localStorage.getItem(TOKEN_KEY);
-    return t ? { "x-admin-token": t } : {};
-  };
 
   const load = useCallback(() => {
     axios
-      .get<Lead[]>("/api/leads", { headers: headers() })
+      .get<Lead[]>("/api/leads", { headers: adminHeaders() })
       .then((res) => {
         setLeads(res.data);
         setNeedToken(false);
@@ -68,13 +63,13 @@ export default function Leads() {
   useEffect(() => { load(); }, [load]);
 
   const setStatus = async (id: number, status: Lead["status"]) => {
-    await axios.patch(`/api/leads/${id}`, { status }, { headers: headers() });
+    await axios.patch(`/api/leads/${id}`, { status }, { headers: adminHeaders() });
     setLeads((ls) => ls.map((l) => (l.id === id ? { ...l, status } : l)));
   };
 
   const remove = async (l: Lead) => {
     if (!confirm(`Usunąć zgłoszenie: ${l.name}?`)) return;
-    await axios.delete(`/api/leads/${l.id}`, { headers: headers() });
+    await axios.delete(`/api/leads/${l.id}`, { headers: adminHeaders() });
     setLeads((ls) => ls.filter((x) => x.id !== l.id));
   };
 
@@ -85,7 +80,7 @@ export default function Leads() {
         <form
           className="card"
           style={{ maxWidth: 380 }}
-          onSubmit={(e) => { e.preventDefault(); localStorage.setItem(TOKEN_KEY, tokenInput); load(); }}
+          onSubmit={(e) => { e.preventDefault(); setAdminToken(tokenInput); load(); }}
         >
           <div className="form-row">
             <label>Hasło panelu (ADMIN_TOKEN)</label>

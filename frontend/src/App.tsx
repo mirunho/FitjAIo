@@ -3,9 +3,10 @@ import GroupSessions from "./pages/GroupSessions";
 import PersonalTraining from "./pages/PersonalTraining";
 import WomenRegistration from "./pages/WomenRegistration";
 import Leads from "./pages/Leads";
+import SiteSettingsPage from "./pages/SiteSettingsPage";
 import "./App.css";
 
-type Tab = "group" | "personal" | "registration" | "leads";
+type Tab = "group" | "personal" | "registration" | "leads" | "site";
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("group");
@@ -43,6 +44,12 @@ export default function App() {
             >
               Zgłoszenia
             </button>
+            <button
+              className={`nav-btn${tab === "site" ? " active" : ""}`}
+              onClick={() => setTab("site")}
+            >
+              Strona
+            </button>
           </nav>
         </div>
       </header>
@@ -51,6 +58,7 @@ export default function App() {
         {tab === "personal" && <PersonalTraining />}
         {tab === "registration" && <WomenRegistration />}
         {tab === "leads" && <Leads />}
+        {tab === "site" && <SiteSettingsPage />}
       </main>
     </div>
   );

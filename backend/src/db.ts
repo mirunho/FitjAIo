@@ -45,6 +45,14 @@ export const LEADS_SQL = `
     );
 `;
 
+export const SITE_SETTINGS_SQL = `
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+`;
+
 function migrate(db: Database.Database) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS group_sessions (
@@ -104,6 +112,7 @@ function migrate(db: Database.Database) {
 
   `);
   db.exec(LEADS_SQL);
+  db.exec(SITE_SETTINGS_SQL);
 
   // Seed historical data once — tracked via _meta so it never runs twice
   const seeded = db.prepare("SELECT value FROM _meta WHERE key='seeded'").get();
