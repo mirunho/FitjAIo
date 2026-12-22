@@ -23,12 +23,14 @@ getDb();
 
 const app = Fastify({ logger: isProd ? false : true, trustProxy: true, routerOptions: { ignoreTrailingSlash: true } });
 
-// CORS only needed in dev (in prod, frontend is served from same origin)
-if (!isProd) {
-  await app.register(cors, {
-    origin: ["http://localhost:5173", "http://localhost:3000"],
-  });
-}
+// The website is served from the same origin. Cross-origin calls come from the store
+// app (Capacitor serves it from capacitor://localhost on iOS, https://localhost on
+// Android) and, in development, from the Vite server.
+const APP_ORIGINS = ["capacitor://localhost", "https://localhost", "http://localhost"];
+await app.register(cors, {
+  origin: isProd ? APP_ORIGINS : [...APP_ORIGINS, "http://localhost:5173", "http://localhost:3000"],
+  methods: ["GET", "HEAD", "POST", "PUT", "DELETE"],
+});
 
 await app.register(sessionRoutes);
 await app.register(clientRoutes);

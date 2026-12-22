@@ -362,3 +362,10 @@ textarea.ca-input { resize: vertical; }
 @media (min-width: 700px) {
   .ca-main { padding-top: 36px; }
 }
+
+/* Store app: first launch asks for the trainer's link or code */
+.ca-welcome { padding-inline: 24px; }
+.ca-welcome-form { width: 100%; max-width: 380px; display: grid; gap: 12px; margin-top: 12px; text-align: left; }
+.ca-welcome-form .ca-btn { width: 100%; }
+.ca-welcome > .ca-btn-quiet { width: 100%; max-width: 380px; }
+.ca-logout { display: block; margin: 24px auto 0; }

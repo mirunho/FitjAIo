@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Beef, CalendarDays, ChartNoAxesCombined, Check, ChevronRight, Droplet, Dumbbell, Flame, House, Plus, Utensils, type LucideIcon } from "lucide-react";
-import { api, clearToken, demoLogin, installPwaMeta, isUnauthorized, MUSCLE_LABELS, readToken, type DayData, type Me, type Stats } from "./api";
+import { api, clearToken, demoLogin, installPwaMeta, isUnauthorized, MUSCLE_LABELS, NATIVE, readToken, saveToken, tokenFromInput, type DayData, type Me, type Stats } from "./api";
 import { dowShort, greeting, lastDays, today } from "./dates";
 import BodyMap from "./BodyMap";
 import Train from "./Train";
@@ -38,7 +38,9 @@ export default function ClientApp() {
   useEffect(() => {
     let alive = true;
     if (!token) {
-      // No personal link yet: open the demo client so the app can be seen.
+      // The store app asks for the code first (see Welcome below).
+      if (NATIVE) return;
+      // On the web, no personal link yet: open the demo client so the app can be seen.
       demoLogin().then((t) => alive && setToken(t)).catch(() => alive && setOffline(true));
       return () => { alive = false; };
     }
@@ -64,6 +66,7 @@ export default function ClientApp() {
   const go = (t: Tab) => { setTab(t); window.scrollTo({ top: 0 }); };
 
   if (offline) return <Offline />;
+  if (!token && NATIVE) return <Welcome onToken={setToken} onOffline={() => setOffline(true)} />;
   if (!me) return <div className="ca"><p className="ca-loading" role="status">Ładuję…</p></div>;
 
   return (
@@ -85,6 +88,11 @@ export default function ClientApp() {
         {tab === "train" && <Train me={me} onSaved={reload} />}
         {tab === "food" && <Food me={me} date={date} setDate={setDate} day={day} reload={reload} />}
         {tab === "progress" && <Progress me={me} version={version} onChanged={reload} />}
+        {tab === "progress" && NATIVE && (
+          <button className="ca-btn ca-btn-quiet ca-logout" onClick={() => { clearToken(); setMe(null); setToken(null); go("today"); }}>
+            Wyloguj
+          </button>
+        )}
       </main>
       <nav className="ca-tabs" aria-label="Nawigacja">
         {TABS.map(({ id, label, Icon }) => (
@@ -218,6 +226,44 @@ function Meter({
         </div>
       </div>
       {action}
+    </div>
+  );
+}
+
+function Welcome({ onToken, onOffline }: { onToken: (t: string) => void; onOffline: () => void }) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const t = tokenFromInput(value);
+    if (!t) { setError("To nie wygląda na link ani kod od trenerki. Skopiuj go jeszcze raz."); return; }
+    saveToken(t);
+    onToken(t);
+  };
+
+  const demo = async () => {
+    setBusy(true);
+    try { onToken(await demoLogin()); } catch { onOffline(); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="ca">
+      <main className="ca-main ca-gate ca-welcome">
+        <p className="ca-logo">FitDomek</p>
+        <h1 className="ca-h1">Twój trening z trenerką</h1>
+        <p className="ca-sub">Wklej link albo kod, który dostałaś od trenerki. Zrobisz to tylko raz.</p>
+        <form onSubmit={submit} className="ca-welcome-form">
+          <label className="ca-field">
+            <span>Link lub kod</span>
+            <input className="ca-input" value={value} onChange={(e) => { setValue(e.target.value); setError(""); }} autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="https://…/app?k=…" />
+          </label>
+          {error && <p className="ca-error" role="alert">{error}</p>}
+          <button className="ca-btn ca-btn-primary" disabled={!value.trim()}>Zaloguj się</button>
+        </form>
+        <button className="ca-btn ca-btn-quiet" onClick={demo} disabled={busy}>{busy ? "Ładuję…" : "Zobacz aplikację na przykładzie"}</button>
+      </main>
     </div>
   );
 }

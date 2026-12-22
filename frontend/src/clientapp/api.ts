@@ -89,7 +89,26 @@ export interface LoggedSet {
 
 const TOKEN_KEY = "fitdomek_client_token";
 
+// In the store app (Capacitor) the page runs from the phone, so API calls go to the
+// live server named at build time. On the website they stay on the same origin.
+export const NATIVE = import.meta.env.VITE_NATIVE === "1";
+const API_BASE: string = import.meta.env.VITE_API_BASE ?? "";
+
+// A client can paste her whole personal link or just the code from it.
+export function tokenFromInput(input: string): string | null {
+  const t = input.trim();
+  if (!t) return null;
+  const k = t.match(/[?&]k=([A-Za-z0-9_-]+)/);
+  if (k) return k[1];
+  return /^[A-Za-z0-9_-]{16,64}$/.test(t) ? t : null;
+}
+
+export function saveToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
 export function readToken(): string | null {
+  if (NATIVE) return localStorage.getItem(TOKEN_KEY);
   // A fresh link (?k=...) wins over a stored token. The token stays in the address bar on
   // purpose: "Add to Home Screen" on iPhone saves the current URL, and the home-screen app
   // has separate storage, so without it the client would be logged out there.
@@ -108,6 +127,7 @@ export function readToken(): string | null {
 }
 
 export function installPwaMeta(token: string | null) {
+  if (NATIVE) return;
   const add = (tag: string, attrs: Record<string, string>) => {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -125,7 +145,7 @@ export function installPwaMeta(token: string | null) {
 
 // Without a personal link the app opens the studio's demo client (login comes later).
 export async function demoLogin(): Promise<string> {
-  const r = await axios.get<{ token: string }>("/api/demo");
+  const r = await axios.get<{ token: string }>(`${API_BASE}/api/demo`);
   localStorage.setItem(TOKEN_KEY, r.data.token);
   return r.data.token;
 }
@@ -134,7 +154,7 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
-const http = axios.create();
+const http = axios.create({ baseURL: API_BASE });
 http.interceptors.request.use((cfg) => {
   const t = localStorage.getItem(TOKEN_KEY);
   if (t) cfg.headers.set("x-client-token", t);
