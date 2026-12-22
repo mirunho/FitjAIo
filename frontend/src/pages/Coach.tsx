@@ -29,11 +29,23 @@ export default function Coach() {
   const [needToken, setNeedToken] = useState(false);
   const [tokenInput, setTokenInput] = useState("");
   const [newName, setNewName] = useState("");
+  const [error, setError] = useState("");
+  const [triedToken, setTriedToken] = useState(false);
+
+  const showError = (err: unknown) => {
+    if (axios.isAxiosError(err)) {
+      if (err.response?.status === 401) { setNeedToken(true); return; }
+      const msg = (err.response?.data as { error?: string } | undefined)?.error;
+      setError(msg || (err.response ? `Błąd serwera (${err.response.status}).` : "Brak połączenia z serwerem."));
+    } else {
+      setError("Coś poszło nie tak.");
+    }
+  };
 
   const loadClients = useCallback(() => {
     http.get<ClientListItem[]>("/api/coach/clients")
-      .then((r) => { setClients(r.data); setNeedToken(false); })
-      .catch((err) => { if (axios.isAxiosError(err) && err.response?.status === 401) setNeedToken(true); });
+      .then((r) => { setClients(r.data); setNeedToken(false); setError(""); })
+      .catch(showError);
   }, []);
 
   useEffect(() => {
@@ -43,10 +55,14 @@ export default function Coach() {
 
   const addClient = async () => {
     if (!newName.trim()) return;
-    const r = await http.post<{ id: number }>("/clients/", { name: newName.trim() });
-    setNewName("");
-    loadClients();
-    setSelected(r.data.id);
+    try {
+      const r = await http.post<{ id: number }>("/clients/", { name: newName.trim() });
+      setNewName("");
+      loadClients();
+      setSelected(r.data.id);
+    } catch (err) {
+      showError(err);
+    }
   };
 
   const [demoBusy, setDemoBusy] = useState(false);
@@ -56,6 +72,8 @@ export default function Coach() {
       const r = await http.post<{ id: number }>("/api/coach/demo", {});
       loadClients();
       setSelected(r.data.id);
+    } catch (err) {
+      showError(err);
     } finally {
       setDemoBusy(false);
     }
@@ -65,7 +83,8 @@ export default function Coach() {
     return (
       <div className="page">
         <div className="page-header"><h2>Plany online</h2></div>
-        <form className="card" style={{ maxWidth: 380 }} onSubmit={(e) => { e.preventDefault(); setAdminToken(tokenInput); loadClients(); }}>
+        <form className="card" style={{ maxWidth: 380 }} onSubmit={(e) => { e.preventDefault(); setAdminToken(tokenInput); setTriedToken(true); loadClients(); }}>
+          {triedToken && <p className="co-error">Nieprawidłowe hasło — wpisz wartość ADMIN_TOKEN z Railway.</p>}
           <div className="form-row"><label>Hasło panelu (ADMIN_TOKEN)</label><input type="password" value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} autoFocus /></div>
           <button className="btn-primary">Zaloguj</button>
         </form>
@@ -76,6 +95,7 @@ export default function Coach() {
   return (
     <div className="page co">
       <div className="page-header"><h2>Plany online</h2></div>
+      {error && <p className="co-error" role="alert">{error}</p>}
       <div className="co-layout">
         <aside className="co-side">
           <ul className="co-clients">
