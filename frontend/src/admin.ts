@@ -12,7 +12,7 @@ export function setAdminToken(token: string): void {
 
 // Editable landing-page content, as served by GET /api/site.
 export interface SiteSettings {
-  prices: { online: string; personal: string; group: string };
+  prices: { plan: string; online: string; personal: string; group: string };
   email: string;
   instagram: string;
   facebook: string;

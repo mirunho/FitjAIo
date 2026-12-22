@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { getDb } from "../db";
 import { requireAdmin } from "../auth";
 
-export const LEAD_SERVICES = ["online", "personal", "group"] as const;
+export const LEAD_SERVICES = ["plan", "online", "personal", "group"] as const;
 export const LEAD_STATUSES = ["new", "contacted", "client", "rejected"] as const;
 
 const UTM_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;

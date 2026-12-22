@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 const payload = {
-  prices: { online: "od 249 zł / mies.", personal: "150 zł / trening", group: "40 zł / wejście" },
+  prices: { plan: "99 zł", online: "990 zł za 3 miesiące", personal: "150 zł / trening", group: "40 zł / wejście" },
   email: "kontakt@fitdomek.pl",
   instagram: "https://instagram.com/fitdomek",
   facebook: "",
@@ -37,7 +37,7 @@ describe("GET /api/site", () => {
     const res = await buildApp().inject({ method: "GET", url: "/api/site" });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      prices: { online: "", personal: "", group: "" },
+      prices: { plan: "", online: "", personal: "", group: "" },
       email: "", instagram: "", facebook: "", hours: "",
     });
   });
@@ -53,13 +53,13 @@ describe("PUT /api/site", () => {
     // second save overwrites
     await app.inject({ method: "PUT", url: "/api/site", payload: { ...payload, prices: { online: "199 zł" } } });
     const after = (await app.inject({ method: "GET", url: "/api/site" })).json();
-    expect(after.prices).toEqual({ online: "199 zł", personal: "", group: "" });
+    expect(after.prices).toEqual({ plan: "", online: "199 zł", personal: "", group: "" });
   });
 
   it.each([
     [{ email: "zly-adres" }, "E-mail"],
     [{ instagram: "instagram.com/x" }, "Instagram"],
-    [{ prices: { online: "x".repeat(61) } }, "Cena online"],
+    [{ prices: { online: "x".repeat(61) } }, "Cena prowadzenia online"],
     [{ hours: 5 }, "Godziny"],
   ])("rejects invalid input %o", async (override, msg) => {
     const res = await buildApp().inject({ method: "PUT", url: "/api/site", payload: { ...payload, ...override } });

@@ -7,7 +7,7 @@ interface Lead {
   name: string;
   phone: string;
   email: string;
-  service: "online" | "personal" | "group";
+  service: "plan" | "online" | "personal" | "group";
   goal: string;
   message: string;
   status: "new" | "contacted" | "client" | "rejected";
@@ -20,7 +20,8 @@ interface Lead {
 }
 
 const SERVICE: Record<Lead["service"], string> = {
-  online: "Online",
+  plan: "Plan 99 zł",
+  online: "Online 3 mies.",
   personal: "Personalny",
   group: "Grupowe",
 };

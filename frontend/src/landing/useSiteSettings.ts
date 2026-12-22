@@ -35,6 +35,7 @@ export function useSiteSettings(): LiveSite {
           facebook: data.facebook || d.facebook,
           hours: data.hours || d.hours,
           prices: {
+            plan: data.prices?.plan || d.prices.plan,
             online: data.prices?.online || d.prices.online,
             personal: data.prices?.personal || d.prices.personal,
             group: data.prices?.group || d.prices.group,

@@ -4,7 +4,7 @@ import { requireAdmin } from "../auth";
 
 // Content of the landing page that can be edited from the panel.
 export interface SiteSettings {
-  prices: { online: string; personal: string; group: string };
+  prices: { plan: string; online: string; personal: string; group: string };
   email: string;
   instagram: string;
   facebook: string;
@@ -12,7 +12,7 @@ export interface SiteSettings {
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  prices: { online: "", personal: "", group: "" },
+  prices: { plan: "", online: "", personal: "", group: "" },
   email: "",
   instagram: "",
   facebook: "",
@@ -49,7 +49,8 @@ export function validateSettings(body: unknown): Result {
   const p = (b.prices ?? {}) as Record<string, unknown>;
 
   const fields: [string, unknown, number, string][] = [
-    ["online", p.online, 60, "Cena online"],
+    ["plan", p.plan, 60, "Cena planu online"],
+    ["online", p.online, 60, "Cena prowadzenia online"],
     ["personal", p.personal, 60, "Cena treningu personalnego"],
     ["group", p.group, 60, "Cena zajęć grupowych"],
     ["email", b.email, 150, "E-mail"],
@@ -74,7 +75,7 @@ export function validateSettings(body: unknown): Result {
   return {
     ok: true,
     value: {
-      prices: { online: out.online, personal: out.personal, group: out.group },
+      prices: { plan: out.plan, online: out.online, personal: out.personal, group: out.group },
       email: out.email,
       instagram: out.instagram,
       facebook: out.facebook,

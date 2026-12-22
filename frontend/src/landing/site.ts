@@ -22,7 +22,7 @@ export const SITE = {
   hours: null as string | null,
 };
 
-export type ServiceId = "online" | "personal" | "group";
+export type ServiceId = "plan" | "online" | "personal" | "group";
 
 export interface Offer {
   id: ServiceId;
@@ -32,26 +32,37 @@ export interface Offer {
   price: string | null; // TODO: wpisz np. "od 249 zł / mies."
   cta: string;
   featured?: boolean;
-  badge?: string;
+  note?: string;
 }
 
 export const OFFERS: Offer[] = [
   {
-    id: "online",
-    title: "Prowadzenie online",
-    lead: "Plan rozpisany pod Ciebie i trenerka w kieszeni — trenujesz w domu, na siłowni albo w podróży.",
+    id: "plan",
+    title: "Plan online",
+    lead: "Rozpisany plan i aplikacja do śledzenia postępów. Trenujesz samodzielnie, w swoim tempie.",
     points: [
       "Plan treningowy dopasowany do celu, sprzętu i grafiku",
       "Aplikacja FitDomek: plan, timer przerw, dziennik diety i wody",
       "Mapa mięśni pokazująca, co już wytrenowałaś",
+    ],
+    price: "99 zł",
+    cta: "Chcę plan za 99 zł",
+  },
+  {
+    id: "online",
+    title: "Prowadzenie online",
+    lead: "Pakiet na 3 miesiące z 2 godzinami konsultacji. Trenerka prowadzi Cię przez cały czas.",
+    points: [
+      "Wszystko z planu online",
+      "2 godziny konsultacji z trenerką",
       "Analiza techniki z Twoich nagrań wideo",
       "Regularne podsumowania i korekty planu",
       "Kontakt z trenerką na bieżąco",
     ],
-    price: null,
-    cta: "Chcę trenować online",
+    price: "990 zł za 3 miesiące",
+    cta: "Chcę prowadzenie online",
     featured: true,
-    badge: "Trenuj skądkolwiek",
+    note: "Tylko w pakiecie 3-miesięcznym. Miesiąc to za mało, żeby zobaczyć efekty i złapać nawyk.",
   },
   {
     id: "personal",
@@ -132,6 +143,6 @@ export const FAQ = [
   },
   {
     q: "Ile kosztuje współpraca?",
-    a: "Zależy od formy i częstotliwości. Zostaw kontakt, a dobiorę opcję i podam dokładną cenę — bez zobowiązań.",
+    a: "Online masz dwie opcje: plan z aplikacją albo prowadzenie w pakiecie na 3 miesiące, ceny są w sekcji online. Cenę treningów w studiu podam po krótkiej rozmowie, bez zobowiązań.",
   },
 ];

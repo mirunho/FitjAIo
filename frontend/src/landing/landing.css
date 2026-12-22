@@ -278,3 +278,31 @@
   .lp { scroll-behavior: auto; }
   .lp-btn { transition: none; }
 }
+
+/* Online options: plan or 3-month coaching */
+.lp-plans { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; margin-top: 96px; align-items: stretch; }
+.lp-plan { display: grid; grid-template-rows: auto auto auto 1fr auto auto; gap: 14px; padding: 40px; border-radius: 28px; border: 1px solid var(--lp-line); background: var(--lp-bg); }
+.lp-plan h3 { font-family: var(--lp-display); font-size: 1.75rem; font-weight: 750; letter-spacing: -0.03em; }
+.lp-plan-price { font-family: var(--lp-display); font-size: clamp(2.75rem, 5vw, 4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.lp-plan-price span { display: block; margin-top: 8px; font-family: "Manrope Variable", sans-serif; font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; color: var(--lp-ink2); }
+.lp-plan.is-featured .lp-plan-price span { color: #bccbc3; }
+.lp-plans { scroll-margin-top: 96px; }
+.lp-plan-lead { color: var(--lp-ink2); font-size: 1.0625rem; max-width: 42ch; }
+.lp-plan .lp-checks { margin-top: 6px; align-content: start; }
+.lp-plan-note { font-size: .9375rem; padding-top: 16px; border-top: 1px solid var(--lp-line); }
+.lp-plan .lp-btn { justify-self: start; margin-top: 8px; }
+.lp-plan.is-featured { background: #0f1f19; color: #f3ece6; border-color: #0f1f19; }
+.lp-plan.is-featured h3 { color: #9fd0a6; }
+.lp-plan.is-featured .lp-plan-price { color: #fff; }
+.lp-plan.is-featured .lp-plan-lead, .lp-plan.is-featured .lp-plan-note { color: #bccbc3; border-color: #24382f; }
+.lp-plan.is-featured .lp-checks svg { color: #9fd0a6; }
+.lp-plan.is-featured .lp-btn { background: #9fd0a6; border-color: #9fd0a6; color: #0f1f19; }
+.lp-plan.is-featured .lp-btn:hover { background: #b8e0bd; border-color: #b8e0bd; }
+@media (max-width: 1000px) {
+  .lp-plans { grid-template-columns: 1fr; margin-top: 64px; }
+  .lp-plan.is-featured { order: -1; }
+}
+@media (max-width: 640px) {
+  .lp-plan { padding: 28px 22px; border-radius: 22px; }
+  .lp-plan .lp-btn { justify-self: stretch; }
+}

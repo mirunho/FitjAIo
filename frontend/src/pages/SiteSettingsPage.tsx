@@ -3,7 +3,7 @@ import axios from "axios";
 import { adminHeaders, setAdminToken, type SiteSettings } from "../admin";
 
 const EMPTY: SiteSettings = {
-  prices: { online: "", personal: "", group: "" },
+  prices: { plan: "", online: "", personal: "", group: "" },
   email: "",
   instagram: "",
   facebook: "",
@@ -11,7 +11,8 @@ const EMPTY: SiteSettings = {
 };
 
 const PRICE_FIELDS: { key: keyof SiteSettings["prices"]; label: string; hint: string }[] = [
-  { key: "online", label: "Prowadzenie online", hint: "np. od 249 zł / miesiąc" },
+  { key: "plan", label: "Plan online z aplikacją", hint: "np. 99 zł" },
+  { key: "online", label: "Prowadzenie online, pakiet 3 miesiące", hint: "np. 990 zł za 3 miesiące" },
   { key: "personal", label: "Trening personalny", hint: "np. 150 zł / trening · pakiet 8 × 1100 zł" },
   { key: "group", label: "Zajęcia grupowe", hint: "np. 45 zł / wejście · karnet 8 wejść 300 zł" },
 ];

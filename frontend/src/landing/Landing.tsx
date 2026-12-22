@@ -10,7 +10,8 @@ import LiveWeek from "./LiveWeek";
 import "./landing.css";
 
 const SERVICE_LABEL: Record<ServiceId, string> = {
-  online: "Prowadzenie online",
+  plan: "Plan online z aplikacją",
+  online: "Prowadzenie online, 3 miesiące",
   personal: "Trening personalny w studiu",
   group: "Zajęcia grupowe w studiu",
 };
@@ -110,7 +111,7 @@ const CHAPTERS = [
 ];
 
 function Online({ live }: { live: LiveSite }) {
-  const online = OFFERS.find((o) => o.id === "online")!;
+  const options = OFFERS.filter((o) => o.id === "plan" || o.id === "online");
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLElement | null)[]>([]);
 
@@ -128,7 +129,7 @@ function Online({ live }: { live: LiveSite }) {
       <div className="lp-wrap">
         <div className="lp-online-head">
           <h2>Prowadzenie online</h2>
-          <p className="lp-section-lead">{online.lead}</p>
+          <p className="lp-section-lead">Trenujesz w domu, na siłowni albo w podróży. Wybierasz sam plan z aplikacją albo prowadzenie z trenerką.</p>
         </div>
 
         <div className="lp-story">
@@ -147,17 +148,22 @@ function Online({ live }: { live: LiveSite }) {
                 <Phone src={c.img} alt={c.alt} className="lp-chapter-phone" />
               </article>
             ))}
-            <article className="lp-chapter lp-chapter-last">
-              <h3>I trenerka na bieżąco</h3>
-              <ul className="lp-checks">
-                {online.points.slice(3).map((p) => <li key={p}><Check size={18} aria-hidden="true" />{p}</li>)}
-              </ul>
-              <div className="lp-offer-foot">
-                <p className="lp-price">{live.prices.online ?? "Cena po krótkiej konsultacji"}</p>
-                <button className="lp-btn" onClick={() => scrollToForm("online")}>{online.cta}</button>
-              </div>
-            </article>
           </div>
+        </div>
+
+        <div className="lp-plans" id="cennik">
+          {options.map((o) => (
+            <article key={o.id} className={`lp-plan${o.featured ? " is-featured" : ""}`}>
+              <h3>{o.title}</h3>
+              <Price text={live.prices[o.id] ?? o.price ?? "Cena po krótkiej konsultacji"} />
+              <p className="lp-plan-lead">{o.lead}</p>
+              <ul className="lp-checks">
+                {o.points.map((p) => <li key={p}><Check size={18} aria-hidden="true" />{p}</li>)}
+              </ul>
+              {o.note && <p className="lp-plan-note">{o.note}</p>}
+              <button className={`lp-btn${o.featured ? "" : " lp-btn-ghost"}`} onClick={() => scrollToForm(o.id)}>{o.cta}</button>
+            </article>
+          ))}
         </div>
 
         <h3 className="lp-steps-title">Jak zaczynamy</h3>
@@ -175,6 +181,17 @@ function Online({ live }: { live: LiveSite }) {
   );
 }
 
+// "990 zł za 3 miesiące" → big amount, small rest
+function Price({ text }: { text: string }) {
+  const m = text.match(/^(.*?\d[\d\s]*\s?zł)\s*(.*)$/);
+  return (
+    <p className="lp-plan-price">
+      {m ? m[1] : text}
+      {m && m[2] && <span>{m[2]}</span>}
+    </p>
+  );
+}
+
 function Studio({ live }: { live: LiveSite }) {
   return (
     <section className="lp-section lp-studio" id="studio">
@@ -182,7 +199,7 @@ function Studio({ live }: { live: LiveSite }) {
         <h2>W studiu w Rębiechowie</h2>
         <p className="lp-section-lead">Kameralne studio tylko dla kobiet. Bez tłumu, bez kolejek do sprzętu.</p>
         <div className="lp-studio-list">
-          {OFFERS.filter((o) => o.id !== "online").map((o) => (
+          {OFFERS.filter((o) => o.id === "personal" || o.id === "group").map((o) => (
             <article key={o.id} className="lp-studio-item">
               <div>
                 <h3>{o.title}</h3>
